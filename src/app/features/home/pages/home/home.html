@@ -1,0 +1,39 @@
+<main class="home-page">
+  <section class="welcome" aria-labelledby="welcome-title">
+    <p class="eyebrow">Home description</p>
+    <h3 id="welcome-title">{{ homeTitle }}</h3>
+  </section>
+
+  <section class="dashboard" aria-label="Account overview">
+    <article class="message-card">
+      <div class="card-heading">
+        <div class="card-icon" aria-hidden="true">↑</div>
+        <div>
+          <p class="card-label">PARENT</p>
+          <h2>Send a message</h2>
+        </div>
+      </div>
+      <form class="message-form" (ngSubmit)="sendToChild()">
+        <label for="parent-message">Message for Child</label>
+        <div class="input-row">
+          <input
+            id="parent-message"
+            name="parentMessage"
+            type="text"
+            [(ngModel)]="message"
+            placeholder="Write something..."
+            autocomplete="off"
+            required
+          />
+          <button type="submit" [disabled]="!message.trim()">Send</button>
+        </div>
+      </form>
+      <div class="message-result" aria-live="polite">
+        <span class="result-label">Message from Child</span>
+        <p>{{ receivedMessage || 'Your child’s reply will appear here.' }}</p>
+      </div>
+    </article>
+
+    <app-child [childMessage]="sentMessage" (messageEvent)="receiveData($event)"></app-child>
+  </section>
+</main>

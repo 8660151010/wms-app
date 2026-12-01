@@ -1,0 +1,89 @@
+@use '../../message-panel' as message-panel;
+
+:host {
+  display: block;
+  min-height: 100vh;
+  color: #202a35;
+  background: #f6f8fb;
+  font-family: Arial, sans-serif;
+}
+
+.home-page {
+  width: min(1120px, calc(100% - 48px));
+  margin: 0 auto;
+  padding: 0px 0 64px;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.brand {
+  color: #202a35;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -1px;
+  text-decoration: none;
+}
+
+.brand span {
+  color: #ed6a46;
+}
+
+.sign-out {
+  border: 1px solid #d9e0e8;
+  border-radius: 8px;
+  padding: 10px 16px;
+  color: #344252;
+  background: white;
+  font: inherit;
+  cursor: pointer;
+}
+
+.welcome {
+  margin: 24px 0;
+}
+
+.eyebrow,
+.tip-label {
+  color: #ed6a46;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+}
+
+h1 {
+  margin: 12px 0;
+  font-size: clamp(36px, 6vw, 56px);
+  letter-spacing: -2px;
+}
+
+.description {
+  color: #6a7785;
+  line-height: 1.65;
+}
+
+.dashboard {
+  display: grid;
+  align-items: stretch;
+  grid-template-columns: 1.2fr 0.8fr;
+  gap: 20px;
+}
+
+@include message-panel.styles;
+
+@media (max-width: 700px) {
+  .home-page {
+    width: min(100% - 32px, 520px);
+  }
+
+  .welcome {
+    margin-top: 20px;
+  }
+
+  .dashboard {
+    grid-template-columns: 1fr;
+  }
+}

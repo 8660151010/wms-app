@@ -1,0 +1,12 @@
+<main class="callback-page">
+  <section class="callback-card" aria-live="polite">
+    @if (loading) {
+      <div class="spinner" aria-hidden="true"></div>
+    }
+    <h1>{{ loading ? 'Signing you in' : error ? 'Sign-in problem' : "You're all set" }}</h1>
+    <p [class.error]="error">{{ message }}</p>
+    @if (!loading) {
+      <a routerLink="/login">Return to sign in</a>
+    }
+  </section>
+</main>

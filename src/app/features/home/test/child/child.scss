@@ -1,0 +1,11 @@
+@use '../../message-panel' as message-panel;
+
+:host {
+  display: block;
+  height: 100%;
+  min-width: 0;
+  color: #202a35;
+  font-family: Arial, sans-serif;
+}
+
+@include message-panel.styles;

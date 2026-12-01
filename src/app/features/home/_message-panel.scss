@@ -1,0 +1,137 @@
+@mixin styles {
+  .message-card {
+    box-sizing: border-box;
+    display: flex;
+    height: 100%;
+    min-height: 360px;
+    flex-direction: column;
+    border: 1px solid #e8edf2;
+    border-radius: 16px;
+    padding: 30px;
+    background: white;
+  }
+
+  .card-heading {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .card-icon {
+    display: grid;
+    flex: 0 0 44px;
+    height: 44px;
+    place-items: center;
+    border-radius: 12px;
+    color: #ed6a46;
+    background: #fff0eb;
+    font-size: 24px;
+  }
+
+  .card-label,
+  .result-label {
+    display: block;
+    margin: 0 0 6px;
+    color: #8994a1;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
+
+  .message-card h2 {
+    margin: 0;
+    color: #202a35;
+    font-size: 20px;
+  }
+
+  .message-form {
+    margin-top: 26px;
+  }
+
+  .message-form label {
+    display: block;
+    margin-bottom: 8px;
+    color: #465361;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .input-row {
+    display: flex;
+    gap: 10px;
+  }
+
+  .input-row input {
+    box-sizing: border-box;
+    min-width: 0;
+    min-height: 48px;
+    flex: 1;
+    border: 1px solid #dfe5ec;
+    border-radius: 9px;
+    padding: 12px 14px;
+    color: #202a35;
+    background: #fff;
+    font: inherit;
+    outline: none;
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+  }
+
+  .input-row input:focus {
+    border-color: #ed6a46;
+    box-shadow: 0 0 0 3px rgb(237 106 70 / 14%);
+  }
+
+  .input-row button {
+    min-width: 88px;
+    border: 0;
+    border-radius: 9px;
+    padding: 0 20px;
+    color: white;
+    background: #ed6a46;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 150ms ease, transform 150ms ease;
+  }
+
+  .input-row button:hover:not(:disabled) {
+    background: #d95735;
+    transform: translateY(-1px);
+  }
+
+  .input-row button:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+
+  .message-result {
+    margin-top: 24px;
+    border-radius: 10px;
+    padding: 14px 16px;
+    background: #f6f8fb;
+  }
+
+  .message-result p {
+    margin: 0;
+    overflow-wrap: anywhere;
+    color: #344252;
+    line-height: 1.5;
+  }
+
+  @media (max-width: 700px) {
+    .message-card {
+      min-height: 320px;
+      padding: 22px;
+    }
+  }
+
+  @media (max-width: 420px) {
+    .input-row {
+      flex-direction: column;
+    }
+
+    .input-row button {
+      min-height: 44px;
+    }
+  }
+}

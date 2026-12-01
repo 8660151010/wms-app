@@ -1,0 +1,265 @@
+@if (pageContent(); as content) {
+  <div class="app-shell" [class.menu-open]="menuOpen">
+    @if (menuOpen) {
+      <button
+        class="mobile-backdrop"
+        type="button"
+        aria-label="Dismiss navigation overlay"
+        (click)="closeMenu()">
+      </button>
+    }
+
+    <aside class="sidebar" id="categories" aria-label="Main navigation">
+      <div class="sidebar-brand">
+        <a class="brand-link" href="#top" (click)="closeMenu()">
+          <span class="brand-symbol" aria-hidden="true">
+            <i></i><i></i><i></i><i></i>
+          </span>
+          <span>{{ content.brand.name }}</span>
+        </a>
+        <button
+          class="sidebar-close"
+          type="button"
+          aria-label="Close navigation menu"
+          (click)="closeMenu()">
+          ×
+        </button>
+      </div>
+
+      <label class="sidebar-search">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="10.8" cy="10.8" r="6.8"></circle>
+          <path d="m16 16 5 5"></path>
+        </svg>
+        <input
+          type="search"
+          [placeholder]="content.sidebar.searchPlaceholder"
+          [(ngModel)]="menuSearchTerm"
+          aria-label="Search navigation"
+        />
+        <kbd>/</kbd>
+      </label>
+
+      <button
+        class="explore-shortcut"
+        type="button"
+        [class.active]="!selectedCategory"
+        (click)="selectCategory(null); closeMenu()">
+        <span aria-hidden="true">▦</span>
+        {{ content.sidebar.exploreLabel }}
+      </button>
+
+      <nav class="side-navigation" aria-label="Browse categories">
+        @for (group of filteredSidebarGroups; track group.title) {
+          <section class="nav-group">
+            <h2>{{ group.title }}</h2>
+            @for (item of group.items; track item.label) {
+              <button
+                class="nav-item"
+                type="button"
+                [class.active]="item.category !== null && selectedCategory === item.category"
+                [attr.aria-current]="item.category !== null && selectedCategory === item.category ? 'page' : null"
+                (click)="selectCategory(item.category); closeMenu()">
+                <span class="nav-icon" aria-hidden="true">{{ item.icon }}</span>
+                <span>{{ item.label }}</span>
+                <span class="nav-chevron" aria-hidden="true">›</span>
+              </button>
+            }
+          </section>
+        } @empty {
+          <p class="nav-empty">No menu items found.</p>
+        }
+      </nav>
+
+      <div class="sidebar-bottom">
+        <a class="upgrade-card" [href]="content.header.upgradeHref">
+          <span class="upgrade-icon" aria-hidden="true">✦</span>
+          <span>
+            <strong>{{ content.sidebar.upgradeTitle }}</strong>
+            <small>{{ content.sidebar.upgradeDescription }}</small>
+          </span>
+          <span class="upgrade-arrow" aria-hidden="true">↗</span>
+        </a>
+        <button class="side-signout" type="button" (click)="signOut()">
+          <span class="nav-icon" aria-hidden="true">↪</span>
+          {{ content.header.signOutLabel }}
+        </button>
+        <div class="sidebar-footer-links">
+          @for (link of content.footer.links; track link.label) {
+            <a [href]="link.href">{{ link.label }}</a>
+          }
+        </div>
+      </div>
+    </aside>
+
+    <header class="topbar">
+      <button
+        class="mobile-menu-button"
+        type="button"
+        aria-label="Open navigation menu"
+        [attr.aria-expanded]="menuOpen"
+        (click)="toggleMenu()">
+        <span></span><span></span><span></span>
+      </button>
+      <a class="mobile-brand" href="#top">{{ content.brand.name }}</a>
+
+      <nav class="top-navigation" aria-label="Featured links">
+        @for (link of content.header.links; track link.label) {
+          <a [href]="link.href">{{ link.label }}</a>
+        }
+      </nav>
+
+      <div class="top-actions">
+        <button class="header-signout" type="button" (click)="signOut()">
+          {{ content.header.signOutLabel }}
+        </button>
+        <a class="pro-button" [href]="content.header.upgradeHref">
+          {{ content.header.upgradeLabel }} <span aria-hidden="true">→</span>
+        </a>
+      </div>
+    </header>
+
+    <main class="main-content" id="top">
+    <!--
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-inner">
+          <p class="hero-badge">
+            <span class="badge-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="live-dot" aria-hidden="true"></span>
+            {{ content.hero.badge }}
+            <span class="badge-divider" aria-hidden="true">·</span>
+            <a href="#references">Explore all <span aria-hidden="true">↓</span></a>
+          </p>
+
+          <h1 id="hero-title">
+            {{ content.hero.heading }}
+            <span>{{ content.hero.highlight }}</span>
+          </h1>
+          <p class="hero-description">{{ content.hero.description }}</p>
+
+          <label class="hero-search">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="10.8" cy="10.8" r="6.8"></circle>
+              <path d="m16 16 5 5"></path>
+            </svg>
+            <input
+              type="search"
+              name="referenceSearch"
+              [placeholder]="content.hero.searchPlaceholder"
+              [(ngModel)]="searchTerm"
+              aria-label="Search design references"
+            />
+            <kbd>⌘ K</kbd>
+          </label>
+
+          <div class="popular-searches">
+            <span>{{ content.hero.popularLabel }}</span>
+            @for (term of content.hero.searches; track term) {
+              <button
+                type="button"
+                [class.active]="searchTerm === term"
+                (click)="searchFor(term)">
+                {{ term }}
+              </button>
+            }
+          </div>
+
+          <div class="leaders">
+            <p>{{ content.hero.leadersLabel }}</p>
+            <div class="leader-list">
+              @for (leader of content.hero.leaders; track leader) {
+                <span class="leader-name">
+                  <span class="leader-mark" aria-hidden="true">{{ leader.slice(0, 1) }}</span>
+                  {{ leader }}
+                </span>
+              }
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="references-section" id="references" aria-labelledby="references-title">
+        <div class="section-heading">
+          <div>
+            <p class="section-eyebrow">THE COMMUNITY EDIT</p>
+            <h2 id="references-title">{{ content.referencesSection.title }}</h2>
+            <p>{{ content.referencesSection.description }}</p>
+          </div>
+          <a class="view-all" href="#references">
+            {{ content.referencesSection.viewAllLabel }} <span aria-hidden="true">→</span>
+          </a>
+        </div>
+
+        @if (filteredReferences.length) {
+          <div class="reference-grid">
+            @for (reference of filteredReferences; track reference.title) {
+              <article class="reference-card">
+                <div
+                  class="reference-art"
+                  [class]="reference.theme"
+                  aria-hidden="true">
+                  <div class="art-toolbar">
+                    <span class="window-dots"><i></i><i></i><i></i></span>
+                    <span class="art-site">{{ reference.title }}</span>
+                    <span class="art-action"></span>
+                  </div>
+                  <div class="art-workspace">
+                    <div class="art-sidebar">
+                      <i></i><i></i><i></i><i></i>
+                    </div>
+                    <div class="art-page">
+                      <span class="art-label">{{ reference.badge }}</span>
+                      <span class="art-heading"></span>
+                      <span class="art-heading-short"></span>
+                      <div class="art-chart">
+                        <i></i><i></i><i></i><i></i><i></i>
+                      </div>
+                      <div class="art-details">
+                        <i></i><i></i><i></i>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="reference-info">
+                  <div>
+                    <span class="reference-category">{{ reference.category }}</span>
+                    <h3>{{ reference.title }}</h3>
+                  </div>
+                  <span class="card-arrow" aria-hidden="true">↗</span>
+                  <p>{{ reference.description }}</p>
+                </div>
+              </article>
+            }
+          </div>
+        } @else {
+          <p class="empty-state">{{ content.referencesSection.emptyMessage }}</p>
+        }
+      </section>
+
+      <footer class="page-footer" id="footer">
+        <div>
+          <a class="footer-brand" href="#top">{{ content.brand.name }}</a>
+          <p>{{ content.footer.description }}</p>
+        </div>
+        <div class="footer-meta">
+          <nav aria-label="Footer links">
+            @for (link of content.footer.links; track link.label) {
+              <a [href]="link.href">{{ link.label }}</a>
+            }
+          </nav>
+          <small>{{ content.footer.copyright }}</small>
+        </div>
+      </footer> -->
+      <app-registration></app-registration>
+      <app-home></app-home>
+    </main>
+
+  </div>
+} @else if (isLoading()) {
+  <main class="page-state" role="status">Loading discovery...</main>
+} @else {
+  <main class="page-state page-error" role="alert">
+    <p>{{ errorMessage() }}</p>
+    <button type="button" (click)="retryLoading()">Try again</button>
+  </main>
+}
