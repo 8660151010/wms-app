@@ -1,9 +1,9 @@
 import { HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
-import { AuthSessionService } from '../services/auth-session';
+import { LoginService } from '../services/login.service';
 
 export const authInterceptor: HttpInterceptorFn = (request, next) => {
-  const token = inject(AuthSessionService).accessToken;
+  const token = inject(LoginService).accessToken;
 
   if (!token || request.headers.has('Authorization')) {
     return next(request);

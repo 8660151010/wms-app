@@ -6,7 +6,6 @@
       <p class="story-copy">
         Discover thoughtful picks, great everyday essentials, and a smoother way to shop.
       </p>
-
       <div class="shopping-preview" aria-hidden="true">
         <svg viewBox="0 0 440 250" xmlns="http://www.w3.org/2000/svg">
           <rect x="1" y="1" width="438" height="248" rx="10" fill="#fff" stroke="#e8ebef"/>
@@ -14,30 +13,20 @@
           <circle cx="23" cy="21" r="8" fill="#fff" fill-opacity=".2"/>
           <path d="M19 21h8m-4-4v8" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
           <text x="39" y="25" fill="#fff" font-family="Arial, sans-serif" font-size="13" font-weight="700">shopeasy</text>
-          <circle cx="410" cy="21" r="11" fill="#fff" fill-opacity=".2"/>
-          <circle cx="410" cy="18" r="3" fill="#fff"/>
-          <path d="M404 27a6 6 0 0 1 12 0" fill="#fff"/>
           <text x="20" y="69" fill="#8995a3" font-family="Arial, sans-serif" font-size="9" font-weight="700" letter-spacing="1.2">CURATED FOR YOU</text>
           <text x="20" y="91" fill="#263b51" font-family="Arial, sans-serif" font-size="16" font-weight="700">Find your next favorite</text>
-          <rect x="355" y="64" width="65" height="23" rx="11" fill="#fff3e8"/>
-          <text x="372" y="79" fill="#ca693c" font-family="Arial, sans-serif" font-size="10" font-weight="700">Popular</text>
           <g stroke="#edf0f3">
             <rect x="20" y="108" width="124" height="105" rx="6" fill="#fff"/>
             <rect x="158" y="108" width="124" height="105" rx="6" fill="#fff"/>
             <rect x="296" y="108" width="124" height="105" rx="6" fill="#fff"/>
           </g>
           <rect x="28" y="116" width="108" height="58" rx="4" fill="#f8b7a3"/>
-          <circle cx="82" cy="145" r="17" fill="#fff" fill-opacity=".55"/>
           <rect x="166" y="116" width="108" height="58" rx="4" fill="#9fc9e8"/>
-          <circle cx="220" cy="145" r="17" fill="#fff" fill-opacity=".55"/>
           <rect x="304" y="116" width="108" height="58" rx="4" fill="#f1d28d"/>
-          <circle cx="358" cy="145" r="17" fill="#fff" fill-opacity=".55"/>
           <path d="M29 187h74M29 198h48M167 187h74M167 198h48M305 187h74M305 198h48" stroke="#dce3e9" stroke-width="5" stroke-linecap="round"/>
           <text x="20" y="234" fill="#7a8795" font-family="Arial, sans-serif" font-size="10">Picked for your day</text>
-          <text x="359" y="234" fill="#07599c" font-family="Arial, sans-serif" font-size="10" font-weight="700">Explore →</text>
         </svg>
       </div>
-
       <p class="story-footer">A little more joy in every delivery.</p>
     </div>
   </section>
@@ -55,31 +44,20 @@
       </a>
 
       <div class="login-card">
-        <p class="subtitle">Don't have an account yet? <a routerLink="/register">Sign up</a></p>
-
+        <h1 id="login-title">Welcome back</h1>
+        <p class="subtitle">Sign in to continue to your account.</p>
         <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
           <div class="form-group">
             <label for="email">Email address</label>
-            <input
-              id="email"
-              type="email"
-              formControlName="email"
-              placeholder="you@example.com"
-              autocomplete="email"
-            />
-
-            @if (loginForm.controls.email.touched &&
-                 loginForm.controls.email.hasError('required')) {
+            <input id="email" type="email" formControlName="email" placeholder="you@example.com" autocomplete="email"/>
+            @if (loginForm.controls.email.touched && loginForm.controls.email.hasError('required')) {
               <small class="error">Email is required.</small>
-            } @else if (loginForm.controls.email.touched &&
-                        loginForm.controls.email.hasError('email')) {
+            } @else if (loginForm.controls.email.touched && loginForm.controls.email.hasError('email')) {
               <small class="error">Enter a valid email address.</small>
             }
           </div>
-
           <div class="form-group">
             <label for="password">Password</label>
-
             <div class="password-field">
               <input
                 id="password"
@@ -88,77 +66,25 @@
                 placeholder="Enter your password"
                 autocomplete="current-password"
               />
-
               <button
                 type="button"
                 class="show-password"
+                [attr.aria-label]="passwordVisible ? 'Hide password' : 'Show password'"
                 (click)="passwordVisible = !passwordVisible">
                 {{ passwordVisible ? 'Hide' : 'Show' }}
               </button>
             </div>
-
-            @if (loginForm.controls.password.touched &&
-                 loginForm.controls.password.invalid) {
-              <small class="error">
-                Password must contain at least 8 characters.
-              </small>
+            @if (loginForm.controls.password.touched && loginForm.controls.password.invalid) {
+              <small class="error">Password must contain at least 8 characters.</small>
             }
           </div>
-
           @if (errorMessage) {
-            <p class="error server-error" role="alert">
-              {{ errorMessage }}
-            </p>
+            <p class="error server-error" role="alert">{{ errorMessage }}</p>
           }
-
-          <button
-            class="login-button"
-            type="submit"
-            [disabled]="loading">
+          <button class="login-button" type="submit" [disabled]="loading">
             {{ loading ? 'Signing in...' : 'Sign in' }}
           </button>
         </form>
-
-        <div class="social-auth">
-          <div class="divider"><span>Or sign in with</span></div>
-          <div class="social-buttons">
-            <button type="button" class="social-button google" (click)="signInWith('google')" aria-label="Continue with Google">
-              <svg viewBox="0 0 48 48" aria-hidden="true">
-                <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5Z"/>
-                <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.27 5.48-4.77 7.18l7.73 6C44.4 38.12 46.98 31.84 46.98 24.55Z"/>
-                <path fill="#FBBC05" d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.12.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.87.93 7.53 2.56 10.78l7.97-6.19Z"/>
-                <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.9-5.8l-7.73-6c-2.14 1.44-4.89 2.3-8.17 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48Z"/>
-              </svg>
-              <span>Google</span>
-            </button>
-            <button type="button" class="social-button facebook" (click)="signInWith('facebook')" aria-label="Continue with Facebook">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path fill="currentColor" d="M13.5 21v-8.2h2.8l.4-3.2h-3.2V7.5c0-.9.3-1.5 1.6-1.5h1.7V3.1c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.3H7.3v3.2h2.8V21h3.4Z"/>
-              </svg>
-              <span>Facebook</span>
-            </button>
-            <button type="button" class="social-button instagram" (click)="signInWith('instagram')" aria-label="Continue with Instagram">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/>
-                <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/>
-                <circle cx="17.5" cy="6.8" r="1.2" fill="currentColor"/>
-              </svg>
-              <span>Instagram</span>
-            </button>
-            <button type="button" class="social-button outlook" (click)="signInWith('outlook')" aria-label="Continue with Outlook">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path fill="#0078D4" d="M13 3h8v18h-8v-2h6V5h-6V3Z"/>
-                <path fill="currentColor" d="M2 6.5 12 4v16L2 17.5v-11ZM7 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Zm0 2a1 1 0 1 1 0 2 1 1 0 0 1 0-2Z"/>
-                <path fill="#28A8EA" d="M14 8h5v2h-5V8Zm0 3h5v2h-5v-2Z"/>
-              </svg>
-              <span>Outlook</span>
-            </button>
-          </div>
-        </div>
-
-        @if (socialErrorMessage) {
-          <p class="error social-error" role="alert">{{ socialErrorMessage }}</p>
-        }
       </div>
     </div>
   </section>

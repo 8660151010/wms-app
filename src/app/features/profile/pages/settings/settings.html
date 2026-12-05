@@ -1,0 +1,265 @@
+
+<section class="user-container">
+
+  <!-- Header -->
+  <div class="header">
+    <div>
+      <h2>Settings</h2>
+      <p>Manage application settings and configurations.</p>
+    </div>
+
+    <button
+      class="add-btn"
+      type="button"
+      (click)="addUser()"
+      [disabled]="showUserForm">
+
+      <i class="bi bi-person-plus"></i>
+      Add User
+    </button>
+  </div>
+
+  <!-- Add / Edit User Form -->
+  @if (showUserForm) {
+    <div class="add-user-form">
+
+      <div class="form-title">
+        <div>
+          <h3>{{ isEditMode ? 'Edit User' : 'Add New User' }}</h3>
+          <p>Enter user details below.</p>
+        </div>
+
+        <button
+          type="button"
+          class="close-btn"
+          (click)="cancelForm()">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+
+      <form [formGroup]="userForm" (ngSubmit)="onSubmit()">
+
+        <div class="form-grid">
+
+          <!-- Username -->
+          <div class="form-group">
+            <label>Username <span>*</span></label>
+
+            <input
+              type="text"
+              formControlName="username"
+              placeholder="Enter username">
+
+            @if (userForm.controls['username'].touched &&
+                 userForm.controls['username'].invalid) {
+              <small class="error">Username is required.</small>
+            }
+          </div>
+
+          <!-- Password -->
+          <div class="form-group">
+            <label>Password @if (!isEditMode) { <span>*</span> }</label>
+
+            <input
+              type="password"
+              formControlName="password"
+              placeholder="Enter password">
+
+            @if (userForm.controls['password'].touched &&
+                 userForm.controls['password'].invalid) {
+              <small class="error">
+                Password must be at least 8 characters.
+              </small>
+            }
+          </div>
+
+          <!-- Email -->
+          <div class="form-group">
+            <label>Email <span>*</span></label>
+
+            <input
+              type="email"
+              formControlName="email"
+              placeholder="Enter email">
+
+            @if (userForm.controls['email'].touched &&
+                 userForm.controls['email'].invalid) {
+              <small class="error">Enter a valid email address.</small>
+            }
+          </div>
+
+          <!-- Role -->
+          <div class="form-group">
+            <label>Role <span>*</span></label>
+
+            <select formControlName="role">
+              <option value="">Select Role</option>
+              <option value="Admin">Admin</option>
+              <option value="User">User</option>
+            </select>
+
+            @if (userForm.controls['role'].touched &&
+                 userForm.controls['role'].invalid) {
+              <small class="error">Please select a role.</small>
+            }
+          </div>
+
+          <!-- Organization -->
+          <div class="form-group">
+            <label>Organization ID <span>*</span></label>
+
+            <input
+              type="number"
+              formControlName="organizationId"
+              placeholder="Enter organization ID">
+
+            @if (userForm.controls['organizationId'].touched &&
+                 userForm.controls['organizationId'].invalid) {
+              <small class="error">
+                Enter a valid organization ID.
+              </small>
+            }
+          </div>
+
+          <!-- Status -->
+          <div class="form-group status-group">
+            <label>Account Status</label>
+
+            <label class="checkbox-label">
+              <input type="checkbox" formControlName="isActive">
+              Active User
+            </label>
+          </div>
+
+        </div>
+
+        <!-- Form Actions -->
+        <div class="form-actions">
+
+          <button
+            type="button"
+            class="cancel-btn"
+            (click)="cancelForm()">
+            Cancel
+          </button>
+
+          <button
+            type="submit"
+            class="submit-btn"
+            [disabled]="userForm.invalid">
+
+            <i class="bi bi-check-circle"></i>
+            {{ isEditMode ? 'Update User' : 'Save User' }}
+
+          </button>
+
+        </div>
+
+      </form>
+    </div>
+  }
+
+  <!-- User Grid -->
+  <div class="table-wrapper">
+
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Username</th>
+          <th>Email</th>
+          <th>Role</th>
+          <th>Status</th>
+          <th class="action-column">Actions</th>
+        </tr>
+      </thead>
+
+      <tbody>
+
+        <!-- Loading -->
+        @if (isLoading) {
+          <tr>
+            <td colspan="6" class="no-data">
+              Loading users...
+            </td>
+          </tr>
+        }
+
+        <!-- User Records -->
+        @else if (users.length > 0) {
+
+          @for (user of users; track user.id) {
+            <tr>
+              <td>{{ user.id }}</td>
+
+              <td class="username">
+                {{ user.username || '-' }}
+              </td>
+
+              <td>
+                {{ user.email || '-' }}
+              </td>
+
+              <td>
+                {{ user.role || '-' }}
+              </td>
+
+              <td>
+                <span
+                  class="status"
+                  [class.active]="user.isActive"
+                  [class.inactive]="!user.isActive">
+
+                  {{ user.isActive ? 'Active' : 'Inactive' }}
+
+                </span>
+              </td>
+
+              <td class="action-column">
+                <div class="actions">
+
+                  <button
+                    class="action-btn edit"
+                    type="button"
+                    title="Edit User"
+                    (click)="editUser(user)">
+
+                    <i class="bi bi-pencil"></i>
+                  </button>
+
+                  <button
+                    class="action-btn delete"
+                    type="button"
+                    title="Delete User"
+                    (click)="deleteUser(user.id)">
+
+                    <i class="bi bi-trash"></i>
+                  </button>
+
+                </div>
+              </td>
+            </tr>
+          }
+
+        }
+
+        <!-- Empty State -->
+        @else {
+          <tr>
+            <td colspan="6" class="no-data">
+              No users found.
+            </td>
+          </tr>
+        }
+
+      </tbody>
+    </table>
+
+  </div>
+
+  <!-- API Error -->
+  @if (loadError) {
+    <p class="error">{{ loadError }}</p>
+  }
+
+</section>

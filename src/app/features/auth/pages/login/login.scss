@@ -36,8 +36,6 @@
 .brand-mark svg { width: 24px; height: 24px; }
 .login-card h1 { margin: 0 0 9px; color: #242a33; font-size: 26px; }
 .subtitle { margin: 0 0 26px; color: #687482; font-size: 13px; }
-.subtitle a { color: #0876ce; font-weight: 600; text-decoration: none; }
-.subtitle a:hover { text-decoration: underline; }
 .form-group { margin-bottom: 18px; }
 .form-group label { display: block; margin-bottom: 8px; color: #353d46; font-size: 13px; font-weight: 600; }
 .form-group input { width: 100%; height: 48px; box-sizing: border-box; padding: 0 13px; border: 1px solid #cbd1d7; border-radius: 5px; background: #fff; color: #242a33; font: inherit; font-size: 14px; }
@@ -49,21 +47,9 @@
 .login-button { width: 100%; min-height: 48px; margin-top: 3px; border: 0; border-radius: 5px; background: #07599c; color: #fff; font-size: 14px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; cursor: pointer; }
 .login-button:hover:not(:disabled) { background: #064b83; }
 .login-button:disabled { opacity: .65; cursor: not-allowed; }
-.social-auth { margin-top: 29px; }
-.divider { display: flex; align-items: center; gap: 13px; color: #697582; font-size: 12px; white-space: nowrap; }
-.divider::before, .divider::after { height: 1px; flex: 1; background: #d9dee3; content: ''; }
-.social-buttons { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 20px; }
-.social-button { display: flex; min-height: 46px; align-items: center; justify-content: center; gap: 9px; padding: 8px 10px; border: 1px solid #e1e5e9; border-radius: 5px; background: #fff; box-shadow: 0 2px 6px rgb(21 34 48 / 7%); color: #414a54; font-size: 12px; font-weight: 600; cursor: pointer; }
-.social-button:hover { border-color: #b7c8d8; box-shadow: 0 4px 10px rgb(21 34 48 / 10%); }
-.social-button svg { width: 20px; height: 20px; flex: 0 0 auto; }
-.social-button.google { color: #5f6872; }
-.social-button.facebook { color: #1877f2; }
-.social-button.instagram { color: #bd3982; }
-.social-button.outlook { color: #0876ce; }
-.social-button:focus-visible, .show-password:focus-visible, .login-button:focus-visible { outline: 3px solid rgb(38 123 224 / 30%); outline-offset: 2px; }
+.show-password:focus-visible, .login-button:focus-visible { outline: 3px solid rgb(38 123 224 / 30%); outline-offset: 2px; }
 .error { display: block; margin-top: 7px; color: #b42318; font-size: 12px; line-height: 1.4; }
 .server-error { margin: -4px 0 14px; }
-.social-error { margin-bottom: 0; }
 
 @media (max-width: 820px) {
   .story-panel { padding: 36px 24px; }

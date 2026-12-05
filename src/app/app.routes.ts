@@ -1,20 +1,22 @@
 
 import { Routes } from '@angular/router';
-import { authGuard, authMatchGuard } from './core/guards/auth-guard';
+import { authGuard } from './core/guards/auth-guard';
 
 export const routes: Routes = [
   {
-    path: 'main',
-    canMatch: [authMatchGuard],
+    path: 'home',
     canActivate: [authGuard],
     loadComponent: () =>
-      import('./features/main/main')
-        .then(m => m.Main)
-  },
-  {
-    path: 'home',
-    redirectTo: 'main',
-    pathMatch: 'full'
+      import('./features/home/pages/home/home')
+        .then(m => m.Home),
+    children: [
+      {
+        path: 'settings',
+        loadComponent: () =>
+          import('./features/profile/pages/settings/settings')
+            .then(m => m.Settings)
+      }
+    ]
   },
   {
     path: 'login',
@@ -23,18 +25,12 @@ export const routes: Routes = [
         .then(m => m.Login)
   },
   {
-    path: 'auth/callback/:provider',
-    loadComponent: () =>
-      import('./features/auth/pages/social-auth-callback/social-auth-callback')
-        .then(m => m.SocialAuthCallback)
-  },
-  {
     path: '',
-    redirectTo: 'main',
+    redirectTo: 'login',
     pathMatch: 'full'
   },
   {
     path: '**',
-    redirectTo: 'main'
+    redirectTo: 'login'
   }
 ];

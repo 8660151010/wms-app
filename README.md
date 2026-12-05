@@ -14,10 +14,11 @@ Once the server is running, open your browser and navigate to `http://localhost:
 
 ## Authentication
 
-After a successful password or social sign-in, the access token is stored in
-browser storage and the app navigates to `/home`. The home route is
-lazy-loaded and guarded; unauthenticated visitors are sent to `/login`. The
-HTTP interceptor adds the stored token as a bearer token to outgoing requests.
+After a successful password sign-in, the access token is stored in browser
+storage and the app navigates to `/home`. The Home route is guarded;
+unauthenticated visitors are sent to `/login`. Settings is available at
+`/home/settings` from the expandable Profile navigation item. The HTTP
+interceptor adds the stored token as a bearer token to outgoing requests.
 Signing out clears the stored access token.
 
 ## Code scaffolding
@@ -51,40 +52,6 @@ To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use th
 ```bash
 ng test
 ```
-
-## Social sign-in setup
-
-The login page supports Google, Facebook, Instagram, and Microsoft (Outlook)
-authorization-code sign-in. Replace the placeholder IDs in
-`src/app/core/config/social-auth.config.ts` with the corresponding provider
-client/app IDs. Register these exact callback URLs in each provider's app
-settings (replace the origin for production):
-
-- `http://localhost:4200/auth/callback/google`
-- `http://localhost:4200/auth/callback/facebook`
-- `http://localhost:4200/auth/callback/instagram`
-- `http://localhost:4200/auth/callback/outlook`
-
-The frontend validates OAuth `state` and posts the returned authorization code
-to `POST https://localhost:7130/api/auth/{provider}/callback`, where `{provider}`
-is `google`, `facebook`, `instagram`, or `outlook`. The JSON request body is:
-
-```json
-{
-  "code": "authorization-code-from-provider",
-  "redirectUri": "http://localhost:4200/auth/callback/google"
-}
-```
-
-Implement a matching backend endpoint for each provider. It must exchange the
-code with that provider using the registered redirect URI, verify the provider
-identity, create or find the local user, and return the existing `LoginResponse`
-shape (`success`, `message`, and `data` containing the access/refresh tokens).
-Keep OAuth client secrets and code exchange on the backend; do not put secrets
-in Angular. Configure the backend's allowed redirect URIs and CORS as needed.
-Instagram's current Instagram Login flow is intended for Instagram professional
-accounts and may require an eligible account/app configuration. Outlook uses
-Microsoft identity platform and the `User.Read` scope.
 
 ## Running end-to-end tests
 

@@ -5,7 +5,7 @@ import {
 } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { authInterceptor } from './auth-interceptor';
-import { AuthSessionService } from '../services/auth-session';
+import { LoginService } from '../services/login.service';
 import { HttpClient } from '@angular/common/http';
 
 describe('authInterceptor', () => {
@@ -29,7 +29,7 @@ describe('authInterceptor', () => {
   });
 
   it('adds the stored access token as a bearer token', () => {
-    TestBed.inject(AuthSessionService).saveAccessToken('access-token');
+    TestBed.inject(LoginService).saveAccessToken('access-token');
 
     http.get('/api/private').subscribe();
 
@@ -39,7 +39,7 @@ describe('authInterceptor', () => {
   });
 
   it('does not overwrite an existing authorization header', () => {
-    TestBed.inject(AuthSessionService).saveAccessToken('stored-token');
+    TestBed.inject(LoginService).saveAccessToken('stored-token');
 
     http.get('/api/private', {
       headers: { Authorization: 'Custom existing-token' }

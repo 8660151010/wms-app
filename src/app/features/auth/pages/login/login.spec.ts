@@ -38,7 +38,7 @@ describe('Login', () => {
     expect(component).toBeTruthy();
   });
 
-  it('stores the access token and navigates to main after successful sign-in', () => {
+  it('stores the access token and navigates to home after successful sign-in', () => {
     const router = TestBed.inject(Router);
     const navigateSpy = vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
     component.loginForm.setValue({
@@ -70,6 +70,6 @@ describe('Login', () => {
     });
 
     expect(window.localStorage.getItem('wms-access-token')).toBe('access-token');
-    expect(navigateSpy).toHaveBeenCalledWith('/main');
+    expect(navigateSpy).toHaveBeenCalledWith('/home');
   });
 });
