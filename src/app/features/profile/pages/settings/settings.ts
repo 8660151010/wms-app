@@ -12,6 +12,7 @@ import { finalize } from 'rxjs';
 import { UserService } from '../../../../core/services/user.service';
 import { User } from '../../../../core/models/profile.model';
 import { LoadingOverlay } from '../../../../shared/components/loading-overlay/loading-overlay';
+import { ExportService, ExportColumn } from '../../../../core/services/export.service';
 
 @Component({
   selector: 'app-settings',
@@ -44,7 +45,8 @@ export class Settings implements OnInit {
 
   constructor(
     private fb: FormBuilder,
-    private userService: UserService
+    private userService: UserService,
+    private exportService: ExportService
   ) { }
 
   ngOnInit(): void {
@@ -338,4 +340,31 @@ export class Settings implements OnInit {
       this.currentPage = this.totalPages;
     }
   }
+  // Export Users to CSV
+
+  exportUsers(): void {
+
+    const columns: ExportColumn<User>[] = [
+      { key: 'id', header: 'ID' },
+      { key: 'username', header: 'Username' },
+      { key: 'email', header: 'Email' },
+      { key: 'role', header: 'Role' },
+      {
+        key: 'isActive',
+        header: 'Status',
+        formatter: (value) => value ? 'Active' : 'Inactive'
+      },
+      {
+        key: 'organizationId',
+        header: 'Organization ID'
+      }
+    ];
+
+    this.exportService.exportToCsv(
+      this.filteredUsers,
+      columns,
+      'User_Management'
+    );
+  }
+
 }
