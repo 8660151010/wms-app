@@ -1,5 +1,5 @@
-<section class="user-container" [attr.aria-busy]="isLoading">
-  <app-loading-overlay [isLoading]="isLoading" label="Loading users..."></app-loading-overlay>
+<section class="user-container" [attr.aria-busy]="isLoading()">
+  <app-loading-overlay [isLoading]="isLoading()" label="Loading users..."></app-loading-overlay>
 
   <!-- ================= Header ================= -->
   <header class="header">
@@ -234,7 +234,7 @@
             </td>
           </tr>
           }
-          } @else if (isLoading) {
+          } @else if (isLoading()) {
           <tr>
             <td colspan="6" class="no-data">
               Loading users...

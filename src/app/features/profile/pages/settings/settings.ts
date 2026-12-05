@@ -1,6 +1,6 @@
 
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, signal } from '@angular/core';
 import {
   FormBuilder,
   FormGroup,
@@ -10,6 +10,7 @@ import {
 import { UserService } from '../../../../core/services/user.service';
 import { User } from '../../../../core/models/profile.model';
 import { LoadingOverlay } from '../../../../shared/components/loading-overlay/loading-overlay';
+import { finalize } from 'rxjs';
 
 @Component({
   selector: 'app-settings',
@@ -25,7 +26,7 @@ export class Settings implements OnInit {
   showUserForm = false;
   isEditMode = false;
   selectedUserId: number | null = null;
-  isLoading = false;
+  readonly isLoading = signal(false);
   loadError = '';
 
   constructor(private fb: FormBuilder, private userService: UserService) {}
@@ -46,39 +47,41 @@ export class Settings implements OnInit {
     });
   }
 
- loadUsers(): void {
-  this.isLoading = true;
+  loadUsers(): void {
+    this.isLoading.set(true);
+    this.loadError = '';
 
-  this.userService.getUsers().subscribe({
-    next: (response) => {
-      this.users = response ?? [];
-      this.isLoading = false;
-    },
-    error: (error) => {
-      console.error('Unable to load users:', error);
-      this.isLoading = false;
-    }
-  });
-}
+    this.userService.getUsers()
+      .pipe(finalize(() => this.isLoading.set(false)))
+      .subscribe({
+        next: response => {
+          this.users = response ?? [];
+        },
+        error: error => {
+          console.error('Unable to load users:', error);
+          this.loadError = 'Unable to load users. Please try again.';
+        }
+      });
+  }
 
   // Open Add User Form
- addUser(): void {
-  this.isEditMode = false;
-  this.selectedUserId = null;
+  addUser(): void {
+    this.isEditMode = false;
+    this.selectedUserId = null;
 
-  this.resetForm();
+    this.resetForm();
 
-  this.userForm.get('password')?.setValidators([
-    Validators.required,
-    Validators.minLength(8)
-  ]);
+    this.userForm.get('password')?.setValidators([
+      Validators.required,
+      Validators.minLength(8)
+    ]);
 
-  this.userForm.get('password')?.updateValueAndValidity();
+    this.userForm.get('password')?.updateValueAndValidity();
 
-  this.showUserForm = true;
+    this.showUserForm = true;
 
-  this.loadUsers();
-}
+    this.loadUsers();
+  }
 
   // Save or Update User
   onSubmit(): void {
@@ -169,13 +172,19 @@ export class Settings implements OnInit {
   // Delete User
   deleteUser(id: number): void {
     if (confirm('Are you sure you want to delete this user?')) {
-      this.isLoading = true;
-      this.userService.deleteUser(id).subscribe({
-        next: () => {
-          this.users = this.users.filter(user => user.id !== id);
-          this.isLoading = false;
-        }
-      });
+      this.isLoading.set(true);
+      this.loadError = '';
+      this.userService.deleteUser(id)
+        .pipe(finalize(() => this.isLoading.set(false)))
+        .subscribe({
+          next: () => {
+            this.users = this.users.filter(user => user.id !== id);
+          },
+          error: error => {
+            console.error('Unable to delete user:', error);
+            this.loadError = 'Unable to delete user. Please try again.';
+          }
+        });
     }
   }
 }
