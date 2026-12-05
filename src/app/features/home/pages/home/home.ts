@@ -4,11 +4,12 @@ import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/rou
 import { LoginService } from '../../../../core/services/login.service';
 import { HomeNavGroup, HomePageContent } from '../../home-page.model';
 import { HomeService } from '../../home.service';
+import { LoadingOverlay } from '../../../../shared/components/loading-overlay/loading-overlay';
 
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [FormsModule, RouterLink, RouterLinkActive, RouterOutlet],
+  imports: [FormsModule, RouterLink, RouterLinkActive, RouterOutlet, LoadingOverlay],
   templateUrl: './home.html',
   styleUrl: './home.scss'
 })

@@ -270,7 +270,7 @@
     </footer>
   </div>
 } @else if (isLoading()) {
-  <main class="page-state" role="status">Loading home...</main>
+  <app-loading-overlay [isLoading]="isLoading()" label="Loading home..."></app-loading-overlay>
 } @else {
   <main class="page-state page-error" role="alert">
     <p>{{ errorMessage() }}</p>

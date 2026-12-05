@@ -9,11 +9,12 @@ import {
 } from '@angular/forms';
 import { UserService } from '../../../../core/services/user.service';
 import { User } from '../../../../core/models/profile.model';
+import { LoadingOverlay } from '../../../../shared/components/loading-overlay/loading-overlay';
 
 @Component({
   selector: 'app-settings',
   standalone: true,
-  imports: [ReactiveFormsModule, CommonModule],
+  imports: [ReactiveFormsModule, CommonModule, LoadingOverlay],
   templateUrl: './settings.html',
   styleUrl: './settings.scss'
 })
@@ -45,32 +46,39 @@ export class Settings implements OnInit {
     });
   }
 
-  loadUsers(): void {
-    this.isLoading = true;
-    this.loadError = '';
+ loadUsers(): void {
+  this.isLoading = true;
 
-    this.userService.getUsers().subscribe({
-      next: (response) => {        
-        this.users = response;
-        this.isLoading = false;
-      },
-      error: (error) => {
-        console.error('Unable to load users:', error);
-        this.loadError = 'Unable to load users. Please try again.';
-        this.isLoading = false;
-      }
-    });
-  }
+  this.userService.getUsers().subscribe({
+    next: (response) => {
+      this.users = response ?? [];
+      this.isLoading = false;
+    },
+    error: (error) => {
+      console.error('Unable to load users:', error);
+      this.isLoading = false;
+    }
+  });
+}
 
   // Open Add User Form
-  addUser(): void {
-    this.isEditMode = false;
-    this.selectedUserId = null;
-    this.resetForm();
-    this.userForm.get('password')?.setValidators([Validators.required, Validators.minLength(8)]);
-    this.userForm.get('password')?.updateValueAndValidity();
-    this.showUserForm = true;
-  }
+ addUser(): void {
+  this.isEditMode = false;
+  this.selectedUserId = null;
+
+  this.resetForm();
+
+  this.userForm.get('password')?.setValidators([
+    Validators.required,
+    Validators.minLength(8)
+  ]);
+
+  this.userForm.get('password')?.updateValueAndValidity();
+
+  this.showUserForm = true;
+
+  this.loadUsers();
+}
 
   // Save or Update User
   onSubmit(): void {

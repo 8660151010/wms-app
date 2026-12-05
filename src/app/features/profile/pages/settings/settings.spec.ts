@@ -33,4 +33,5 @@ describe('Settings', () => {
     expect(element.querySelector('.header h2')?.textContent).toContain('Settings');
     expect(element.querySelector('tbody .username')?.textContent).toContain('test-user');
   });
+
 });
