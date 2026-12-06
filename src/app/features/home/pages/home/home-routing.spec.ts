@@ -55,7 +55,21 @@ describe('Home settings route', () => {
       providers: [
         provideRouter(routes),
         { provide: LoginService, useValue: { isAuthenticated: true } },
-        { provide: UserService, useValue: { getUsers: () => of([]) } },
+        {
+          provide: UserService,
+          useValue: {
+            getUsers: () => of([]),
+            getSearchUsers: () => of({
+              items: [],
+              pageNumber: 1,
+              pageSize: 10,
+              totalRecords: 0,
+              totalPages: 0,
+              hasPreviousPage: false,
+              hasNextPage: false
+            })
+          }
+        },
         { provide: HomeService, useValue: { getContent: () => of(homeContent) } }
       ]
     }).compileComponents();

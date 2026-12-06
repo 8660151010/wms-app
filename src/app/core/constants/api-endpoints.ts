@@ -7,6 +7,7 @@ export const API_ENDPOINTS = {
 
   USERS: {
     GET_ALL: '/users',
+    SEARCH: '/users/search',
     GET_BY_ID: (id: number) => `/user/${id}`,
     CREATE: '/users',
     UPDATE: (id: number) => `/user/${id}`,

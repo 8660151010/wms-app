@@ -1,8 +1,22 @@
 <section class="user-container" [attr.aria-busy]="isLoading()">
 
   <!-- Loading Overlay -->
-  <app-loading-overlay [isLoading]="isLoading()" label="Loading users...">
+  <app-loading-overlay [isLoading]="isLoading()" [label]="loadingLabel">
   </app-loading-overlay>
+
+  <header class="page-header header">
+    <div>
+      <h2>Settings</h2>
+      <p>Manage users and organization access.</p>
+    </div>
+  </header>
+
+  @if (loadError) {
+  <div class="error-message" role="alert">
+    <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+    {{ loadError }}
+  </div>
+  }
 
   <!-- Add / Edit User Form -->
   @if (showUserForm) {
@@ -21,6 +35,13 @@
         <div class="form-group">
           <label for="email">Email <span>*</span></label>
           <input id="email" type="email" class="form-control" formControlName="email" placeholder="Enter email">
+        </div>
+
+        <!-- Mobile -->
+        <div class="form-group">
+          <label for="mobile">Mobile <span>*</span></label>
+          <input id="mobile" type="tel" class="form-control" formControlName="mobile"
+            placeholder="Enter mobile number" autocomplete="tel">
         </div>
 
         <!-- Password -->
@@ -45,7 +66,7 @@
 
         <!-- Organization -->
         <div class="form-group">
-          <label for="organizationId">Organization ID</label>
+          <label for="organizationId">Organization ID <span>*</span></label>
           <input id="organizationId" type="number" class="form-control" formControlName="organizationId"
             placeholder="Enter organization ID">
         </div>
@@ -68,7 +89,7 @@
           Cancel
         </button>
 
-        <button type="submit" class="btn btn-primary" [disabled]="userForm.invalid">
+        <button type="submit" class="btn btn-primary" [disabled]="userForm.invalid || isLoading()">
           <i class="bi bi-check2"></i>
           {{ isEditMode ? 'Update User' : 'Save User' }}
         </button>
@@ -119,17 +140,22 @@
           <th class="sticky-column">ID</th>
           <th>USERNAME</th>
           <th>EMAIL</th>
+          <th>MOBILE</th>
           <th>ROLE</th>
+          <th>ORGANIZATION</th>
           <th>STATUS</th>
+          <th>CREATED DATE</th>
+          <th>UPDATED DATE</th>
+          <th>CREATED BY</th>
           <th>ACTIONS</th>
         </tr>
       </thead>
 
       <tbody>
 
-        @if (paginatedUsers.length > 0) {
+        @if (filteredUsers.length > 0) {
 
-        @for (user of paginatedUsers; track user.id) {
+        @for (user of filteredUsers; track user.id) {
 
         <tr>
           <td class="sticky-column">
@@ -145,7 +171,16 @@
 
           <td>{{ user.email || '-' }}</td>
 
+          <td>{{ user.mobile || '-' }}</td>
+
           <td>{{ user.role }}</td>
+
+          <td>
+            {{ user.organizationName || '-' }}
+            @if (user.organizationId) {
+            <small class="organization-id">#{{ user.organizationId }}</small>
+            }
+          </td>
 
           <td>
             @if (user.isActive) {
@@ -160,6 +195,12 @@
             </span>
             }
           </td>
+
+          <td>{{ user.createdDate ? (user.createdDate | date: 'dd-MMM-yyyy') : '-' }}</td>
+
+          <td>{{ user.updatedDate ? (user.updatedDate | date: 'dd-MMM-yyyy') : '-' }}</td>
+
+          <td>{{ user.createdBy || '-' }}</td>
 
           <td>
             <div class="action-buttons">
@@ -183,7 +224,7 @@
         } @else if (!isLoading()) {
 
         <tr>
-          <td colspan="6" class="empty-state">
+          <td colspan="11" class="empty-state">
             <i class="bi bi-people"></i>
             <p>No users found</p>
           </td>
@@ -200,11 +241,13 @@
   <div class="pagination-footer">
 
     <div class="pagination-info">
-      Showing
-      {{ filteredUsers.length === 0 ? 0 : ((currentPage - 1) * pageSize) + 1 }}
-      -
-      {{ Math.min(currentPage * pageSize, filteredUsers.length) }}
-      of {{ filteredUsers.length }} results
+      @if (filteredUsers.length) {
+      Showing {{ ((currentPage - 1) * pageSize) + 1 }} -
+      {{ ((currentPage - 1) * pageSize) + filteredUsers.length }}
+      of {{ totalRecords }} results
+      } @else {
+      No results
+      }
     </div>
 
     <div class="pagination-controls">

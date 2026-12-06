@@ -1,16 +1,32 @@
 
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, signal } from '@angular/core';
 import {
   FormBuilder,
   FormGroup,
   ReactiveFormsModule,
   Validators
 } from '@angular/forms';
-import { finalize } from 'rxjs';
+import {
+  catchError,
+  debounceTime,
+  distinctUntilChanged,
+  EMPTY,
+  finalize,
+  map,
+  merge,
+  Subject,
+  switchMap,
+  takeUntil,
+  tap
+} from 'rxjs';
 
 import { UserService } from '../../../../core/services/user.service';
-import { User } from '../../../../core/models/profile.model';
+import {
+  CreateUserRequest,
+  PagedResponse,
+  User
+} from '../../../../core/models/profile.model';
 import { LoadingOverlay } from '../../../../shared/components/loading-overlay/loading-overlay';
 import { ExportService, ExportColumn } from '../../../../core/services/export.service';
 
@@ -21,9 +37,9 @@ import { ExportService, ExportColumn } from '../../../../core/services/export.se
   templateUrl: './settings.html',
   styleUrl: './settings.scss'
 })
-export class Settings implements OnInit {
+export class Settings implements OnDestroy, OnInit {
 
-  users: User[] = [];
+  filteredUsers: User[] = [];
 
   userForm!: FormGroup;
 
@@ -33,15 +49,18 @@ export class Settings implements OnInit {
 
   readonly isLoading = signal(false);
   loadError = '';
-
-  readonly Math = Math;
+  loadingLabel = 'Loading users...';
 
   // Search and Pagination
   searchTerm = '';
   currentPage = 1;
-  pageSize = 10;
+  pageSize = 5;
+  totalRecords = 0;
+  totalPages = 0;
 
-  readonly pageSizeOptions = [5, 10, 25, 50];
+  private readonly searchSubject = new Subject<string>();
+  private readonly pageRequestSubject = new Subject<void>();
+  private readonly destroy$ = new Subject<void>();
 
   constructor(
     private fb: FormBuilder,
@@ -51,7 +70,13 @@ export class Settings implements OnInit {
 
   ngOnInit(): void {
     this.initializeForm();
+    this.connectSearchRequests();
     this.loadUsers();
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 
   // Initialize User Form
@@ -68,6 +93,7 @@ export class Settings implements OnInit {
         Validators.required,
         Validators.email
       ]],
+      mobile: ['', Validators.required],
       organizationId: [1, [
         Validators.required,
         Validators.min(1)
@@ -77,23 +103,55 @@ export class Settings implements OnInit {
 
   // Load Users
   loadUsers(): void {
-    this.isLoading.set(true);
-    this.loadError = '';
+    this.pageRequestSubject.next();
+  }
 
-    this.userService.getUsers()
-      .pipe(
-        finalize(() => this.isLoading.set(false))
-      )
-      .subscribe({
-        next: (response: User[]) => {
-          this.users = response ?? [];
-          this.currentPage = 1;
-        },
-        error: error => {
-          console.error('Unable to load users:', error);
-          this.loadError = 'Unable to load users. Please try again.';
-        }
-      });
+  private connectSearchRequests(): void {
+    const searchRequests$ = this.searchSubject.pipe(
+      debounceTime(300),
+      distinctUntilChanged(),
+      map(term => ({
+        term,
+        pageNumber: 1,
+        pageSize: this.pageSize
+      }))
+    );
+    const pageRequests$ = this.pageRequestSubject.pipe(
+      map(() => ({
+        term: this.searchTerm,
+        pageNumber: this.currentPage,
+        pageSize: this.pageSize
+      }))
+    );
+
+    merge(searchRequests$, pageRequests$).pipe(
+      switchMap(request => {
+        this.isLoading.set(true);
+        this.loadError = '';
+
+        return this.userService
+          .getSearchUsers(request.term, request.pageNumber, request.pageSize)
+          .pipe(
+            tap((response: PagedResponse<User>) => {
+              this.filteredUsers = response.items;
+              this.currentPage = response.pageNumber;
+              this.pageSize = response.pageSize;
+              this.totalRecords = response.totalRecords;
+              this.totalPages = response.totalPages;
+            }),
+            catchError(error => {
+              console.error('Unable to search users:', error);
+              this.loadError = 'Unable to search users. Please try again.';
+              this.filteredUsers = [];
+              this.totalRecords = 0;
+              this.totalPages = 0;
+              return EMPTY;
+            }),
+            finalize(() => this.isLoading.set(false))
+          );
+      }),
+      takeUntil(this.destroy$)
+    ).subscribe();
   }
 
   // Open Add User Form
@@ -127,12 +185,13 @@ export class Settings implements OnInit {
     if (this.isEditMode && this.selectedUserId !== null) {
 
       // Update existing user locally
-      this.users = this.users.map(user =>
+      this.filteredUsers = this.filteredUsers.map(user =>
         user.id === this.selectedUserId
           ? {
             ...user,
             username: formData.username,
             email: formData.email,
+            mobile: formData.mobile,
             role: formData.role,
             isActive: formData.isActive,
             organizationId: formData.organizationId
@@ -140,28 +199,60 @@ export class Settings implements OnInit {
           : user
       );
 
-      console.log('User updated:', formData);
-
+      this.cancelForm();
     } else {
-
-      // Add new user locally
-      const newUser: User = {
-        id: Math.max(0, ...this.users.map(user => user.id)) + 1,
+      const request: CreateUserRequest = {
         username: formData.username,
-        passwordHash: '',
-        email: formData.email,
+        password: formData.password,
         role: formData.role,
         isActive: formData.isActive,
-        organizationId: formData.organizationId
+        email: formData.email,
+        mobile: formData.mobile,
+        organizationId: Number(formData.organizationId)
       };
 
-      this.users = [...this.users, newUser];
+      this.isLoading.set(true);
+      this.loadError = '';
+      this.loadingLabel = 'Creating user...';
+      this.userService.createUser(request)
+        .pipe(
+          catchError(error => {
+            console.error('Unable to create user:', error);
+            this.loadError = 'Unable to create user. Please try again.';
+            return EMPTY;
+          }),
+          switchMap(() => {
+            this.cancelForm();
+            this.searchTerm = '';
+            this.currentPage = 1;
+            this.loadingLabel = 'Loading users...';
 
-      console.log('New user:', formData);
+            return this.userService
+              .getSearchUsers('', this.currentPage, this.pageSize)
+              .pipe(
+                catchError(error => {
+                  console.error('User was created, but the list could not be refreshed:', error);
+                  this.loadError = 'User saved, but users could not be reloaded. Please refresh the page.';
+                  return EMPTY;
+                })
+              );
+          }),
+          finalize(() => {
+            this.isLoading.set(false);
+            this.loadingLabel = 'Loading users...';
+          })
+        )
+        .subscribe({
+          next: response => {
+            this.filteredUsers = response.items;
+            this.currentPage = response.pageNumber;
+            this.pageSize = response.pageSize;
+            this.totalRecords = response.totalRecords;
+            this.totalPages = response.totalPages;
+          },
+        });
     }
 
-    this.cancelForm();
-    this.adjustCurrentPage();
   }
 
   // Open Edit User Form
@@ -173,9 +264,10 @@ export class Settings implements OnInit {
       username: user.username,
       password: '',
       email: user.email,
+      mobile: user.mobile,
       role: user.role,
       isActive: user.isActive,
-      organizationId: user.organizationId ?? 1
+      organizationId: user.organizationId
     });
 
     // Password is optional while editing
@@ -208,6 +300,7 @@ export class Settings implements OnInit {
       role: '',
       isActive: true,
       email: '',
+      mobile: '',
       organizationId: 1
     });
   }
@@ -220,62 +313,21 @@ export class Settings implements OnInit {
 
     this.isLoading.set(true);
     this.loadError = '';
+    this.loadingLabel = 'Deleting user...';
 
-    this.userService.deleteUser(id)
-      .pipe(
-        finalize(() => this.isLoading.set(false))
-      ).subscribe({
+    this.userService.deleteUser(id).subscribe({
         next: () => {
-          this.users = this.users.filter(user => user.id !== id);
-          this.adjustCurrentPage();
+          this.loadingLabel = 'Loading users...';
+          this.isLoading.set(false);
+          this.loadUsers();
         },
         error: error => {
+          this.isLoading.set(false);
+          this.loadingLabel = 'Loading users...';
           console.error('Unable to delete user:', error);
           this.loadError = 'Unable to delete user. Please try again.';
         }
       });
-  }
-
-  // Filter Users Based on Search
-  get filteredUsers(): User[] {
-    const search = this.searchTerm.trim().toLowerCase();
-
-    if (!search) {
-      return this.users;
-    }
-
-    return this.users.filter(user => {
-
-      const id = String(user.id ?? '').toLowerCase();
-      const username = (user.username ?? '').toLowerCase();
-      const email = (user.email ?? '').toLowerCase();
-      const role = (user.role ?? '').toLowerCase();
-
-      const status = user.isActive ? 'active' : 'inactive';
-
-      return (
-        id.includes(search) ||
-        username.includes(search) ||
-        email.includes(search) ||
-        role.includes(search) ||
-        status.includes(search)
-      );
-    });
-  }
-
-  // Calculate Total Pages
-  get totalPages(): number {
-    return Math.ceil(this.filteredUsers.length / this.pageSize);
-  }
-
-  // Get Users for Current Page
-  get paginatedUsers(): User[] {
-    const startIndex = (this.currentPage - 1) * this.pageSize;
-
-    return this.filteredUsers.slice(
-      startIndex,
-      startIndex + this.pageSize
-    );
   }
 
   // Generate Page Numbers
@@ -286,10 +338,7 @@ export class Settings implements OnInit {
       return [];
     }
 
-    return Array.from(
-      { length: total },
-      (_, index) => index + 1
-    );
+    return Array.from({ length: total }, (_, index) => index + 1);
   }
 
   // Search Users
@@ -298,6 +347,7 @@ export class Settings implements OnInit {
 
     this.searchTerm = input.value;
     this.currentPage = 1;
+    this.searchSubject.next(this.searchTerm);
   }
 
   // Change Page Size
@@ -305,6 +355,7 @@ export class Settings implements OnInit {
     const select = event.target as HTMLSelectElement;
     this.pageSize = Number(select.value);
     this.currentPage = 1;
+    this.loadUsers();
   }
 
   // Go to Selected Page
@@ -313,12 +364,14 @@ export class Settings implements OnInit {
       return;
     }
     this.currentPage = page;
+    this.loadUsers();
   }
 
   // Previous Page
   previousPage(): void {
     if (this.currentPage > 1) {
       this.currentPage--;
+      this.loadUsers();
     }
   }
 
@@ -326,20 +379,10 @@ export class Settings implements OnInit {
   nextPage(): void {
     if (this.currentPage < this.totalPages) {
       this.currentPage++;
+      this.loadUsers();
     }
   }
 
-  // Adjust Page After Delete or Data Changes
-  private adjustCurrentPage(): void {
-    if (this.totalPages === 0) {
-      this.currentPage = 1;
-      return;
-    }
-
-    if (this.currentPage > this.totalPages) {
-      this.currentPage = this.totalPages;
-    }
-  }
   // Export Users to CSV
 
   exportUsers(): void {
@@ -348,6 +391,7 @@ export class Settings implements OnInit {
       { key: 'id', header: 'ID' },
       { key: 'username', header: 'Username' },
       { key: 'email', header: 'Email' },
+      { key: 'mobile', header: 'Mobile' },
       { key: 'role', header: 'Role' },
       {
         key: 'isActive',
@@ -355,9 +399,13 @@ export class Settings implements OnInit {
         formatter: (value) => value ? 'Active' : 'Inactive'
       },
       {
-        key: 'organizationId',
-        header: 'Organization ID'
-      }
+        key: 'organizationName',
+        header: 'Organization'
+      },
+      { key: 'organizationId', header: 'Organization ID' },
+      { key: 'createdDate', header: 'Created Date' },
+      { key: 'updatedDate', header: 'Updated Date' },
+      { key: 'createdBy', header: 'Created By' }
     ];
 
     this.exportService.exportToCsv(
