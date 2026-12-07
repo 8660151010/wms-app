@@ -1,12 +1,12 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { finalize, of, Subject, throwError } from 'rxjs';
 import { afterEach, vi } from 'vitest';
-import { Settings } from './settings';
-import { UserService } from '../../../../core/services/user.service';
-import { PagedResponse } from '../../../../core/models/profile.model';
+import { PagedResponse } from '../../../../../core/models/profile.model';
+import { UserService } from '../../../../../core/services/user.service';
+import { UserSetting } from './user-setting';
 
-describe('Settings', () => {
-  let fixture: ComponentFixture<Settings>;
+describe('UserSetting', () => {
+  let fixture: ComponentFixture<UserSetting>;
   let searchUsers: ReturnType<typeof vi.fn>;
   const testUser = {
     id: 2,
@@ -39,7 +39,7 @@ describe('Settings', () => {
   beforeEach(async () => {
     searchUsers = vi.fn(() => of(searchResponse));
     await TestBed.configureTestingModule({
-      imports: [Settings],
+      imports: [UserSetting],
       providers: [{
         provide: UserService,
         useValue: {
@@ -51,15 +51,18 @@ describe('Settings', () => {
       }]
     }).compileComponents();
 
-    fixture = TestBed.createComponent(Settings);
+    fixture = TestBed.createComponent(UserSetting);
     fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(fixture.componentInstance).toBeTruthy();
   });
 
   it('renders users returned by the API in the table', () => {
     const element = fixture.nativeElement as HTMLElement;
 
     expect(searchUsers).toHaveBeenCalledWith('', 1, 5);
-    expect(element.querySelector('.header h2')?.textContent).toContain('Settings');
     expect(element.querySelector('tbody .username-cell')?.textContent).toContain('test-user');
     expect(element.querySelector('tbody')?.textContent).toContain('8660151010');
     expect(element.querySelector('tbody')?.textContent).toContain('ABC Logistics Pvt Ltd');
@@ -68,7 +71,7 @@ describe('Settings', () => {
   it('submits the create payload and reloads the grid from the search API', () => {
     const userService = fixture.debugElement.injector.get(UserService);
     const createUser = vi.spyOn(userService, 'createUser').mockReturnValue(of(testUser));
-    const settings = fixture.componentInstance;
+    const userSetting = fixture.componentInstance;
     const createdUser = { ...testUser, id: 3, username: 'created-user' };
     searchUsers.mockReturnValueOnce(of({
       ...searchResponse,
@@ -76,8 +79,8 @@ describe('Settings', () => {
       totalRecords: 2
     }));
 
-    settings.addUser();
-    settings.userForm.setValue({
+    userSetting.addUser();
+    userSetting.userForm.setValue({
       username: 'new-user@example.com',
       password: 'Test@12345',
       role: 'Admin',
@@ -87,7 +90,7 @@ describe('Settings', () => {
       organizationId: 1
     });
 
-    settings.onSubmit();
+    userSetting.onSubmit();
 
     expect(createUser).toHaveBeenCalledWith({
       username: 'new-user@example.com',
@@ -99,36 +102,36 @@ describe('Settings', () => {
       organizationId: 1
     });
     expect(searchUsers).toHaveBeenLastCalledWith('', 1, 10);
-    expect(settings.filteredUsers).toEqual([createdUser]);
-    expect(settings.showUserForm).toBe(false);
+    expect(userSetting.filteredUsers).toEqual([createdUser]);
+    expect(userSetting.showUserForm).toBe(false);
     fixture.detectChanges();
     expect((fixture.nativeElement as HTMLElement).querySelector('tbody')?.textContent)
       .toContain('created-user');
   });
 
   it('debounces search input and skips repeated search terms', () => {
-    const settings = fixture.componentInstance;
+    const userSetting = fixture.componentInstance;
     const initialRequestCount = searchUsers.mock.calls.length;
     vi.useFakeTimers();
 
-    settings.onSearch({ target: { value: '8660151010' } } as unknown as Event);
+    userSetting.onSearch({ target: { value: '8660151010' } } as unknown as Event);
     vi.advanceTimersByTime(300);
     expect(searchUsers).toHaveBeenLastCalledWith('8660151010', 1, 10);
     expect(searchUsers).toHaveBeenCalledTimes(initialRequestCount + 1);
 
-    settings.onSearch({ target: { value: 'ABC Logistics' } } as unknown as Event);
+    userSetting.onSearch({ target: { value: 'ABC Logistics' } } as unknown as Event);
     vi.advanceTimersByTime(300);
     expect(searchUsers).toHaveBeenLastCalledWith('ABC Logistics', 1, 10);
-    expect(settings.filteredUsers).toEqual(searchResponse.items);
+    expect(userSetting.filteredUsers).toEqual(searchResponse.items);
 
     const requestCount = searchUsers.mock.calls.length;
-    settings.onSearch({ target: { value: 'ABC Logistics' } } as unknown as Event);
+    userSetting.onSearch({ target: { value: 'ABC Logistics' } } as unknown as Event);
     vi.advanceTimersByTime(300);
     expect(searchUsers).toHaveBeenCalledTimes(requestCount);
   });
 
   it('unsubscribes from the previous request when a newer search arrives', () => {
-    const settings = fixture.componentInstance;
+    const userSetting = fixture.componentInstance;
     const firstResponse = new Subject<PagedResponse<typeof testUser>>();
     const latestResponse = new Subject<PagedResponse<typeof testUser>>();
     let firstRequestCancelled = false;
@@ -139,16 +142,16 @@ describe('Settings', () => {
       ))
       .mockReturnValueOnce(latestResponse.asObservable());
 
-    settings.onSearch({ target: { value: 'first' } } as unknown as Event);
+    userSetting.onSearch({ target: { value: 'first' } } as unknown as Event);
     vi.advanceTimersByTime(300);
-    settings.onSearch({ target: { value: 'latest' } } as unknown as Event);
+    userSetting.onSearch({ target: { value: 'latest' } } as unknown as Event);
     vi.advanceTimersByTime(300);
 
     expect(firstRequestCancelled).toBe(true);
 
     latestResponse.next(searchResponse);
     latestResponse.complete();
-    expect(settings.filteredUsers).toEqual(searchResponse.items);
+    expect(userSetting.filteredUsers).toEqual(searchResponse.items);
   });
 
   it('does not make repeated search API requests during change detection', () => {
@@ -193,5 +196,4 @@ describe('Settings', () => {
     expect((fixture.nativeElement as HTMLElement).querySelector('[role="alert"]')?.textContent)
       .toContain('Unable to delete user');
   });
-
 });
