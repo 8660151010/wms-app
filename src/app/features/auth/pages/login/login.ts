@@ -52,10 +52,6 @@ export class Login {
 
           this.loginService.saveAccessToken(response.data.accessToken);
           void this.router.navigateByUrl('/home');
-        },
-        error: () => {
-          this.errorMessage =
-            'Unable to sign in. Check your details or try again.';
         }
       });
   }

@@ -15,6 +15,12 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/profile/pages/settings/settings')
             .then(m => m.Settings)
+      },
+      {
+        path: '**',
+        loadComponent: () =>
+          import('./shared/components/not-found/not-found')
+            .then(m => m.NotFound)
       }
     ]
   },
@@ -31,6 +37,6 @@ export const routes: Routes = [
   },
   {
     path: '**',
-    redirectTo: 'login'
+    redirectTo: 'home/not-found'
   }
 ];

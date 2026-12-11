@@ -80,8 +80,24 @@ describe('Home settings route', () => {
     harness.detectChanges();
 
     const home = harness.routeNativeElement as HTMLElement;
-    expect(home.querySelector('.user-container .header h2')?.textContent).toContain('Settings');
+    expect(home.querySelector('.page-header h2')?.textContent).toContain('Settings');
     expect(home.querySelector('.hero')).toBeNull();
     expect(home.querySelector('.page-footer')).toBeTruthy();
+
+    await harness.navigateByUrl('/home/unknown-page', Home);
+    harness.detectChanges();
+
+    const notFound = harness.routeNativeElement as HTMLElement;
+    expect(notFound.querySelector('.not-found h1')?.textContent).toContain('Page not found');
+    expect(notFound.querySelector('.sidebar')).toBeTruthy();
+    expect(notFound.querySelector('.topbar')).toBeTruthy();
+
+    await harness.navigateByUrl('/unknown-route', Home);
+    harness.detectChanges();
+
+    const rootNotFound = harness.routeNativeElement as HTMLElement;
+    expect(rootNotFound.querySelector('.not-found')).toBeTruthy();
+    expect(rootNotFound.querySelector('.sidebar')).toBeTruthy();
+    expect(rootNotFound.querySelector('.topbar')).toBeTruthy();
   });
 });

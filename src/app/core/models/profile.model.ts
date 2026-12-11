@@ -1,9 +1,11 @@
+
 export interface User {
   id: number;
   username: string;
   email: string;
   mobile: string;
   role: string;
+  profileImage?: string | null;
   isActive: boolean;
   organizationId: number;
   organizationName: string;
@@ -12,9 +14,20 @@ export interface User {
   createdBy: string | null;
 }
 
+
 export interface CreateUserRequest {
   username: string;
   password: string;
+  role: string;
+  isActive: boolean;
+  email: string;
+  mobile: string;
+  organizationId: number;
+}
+
+export interface UpdateUserRequest {
+  username: string;
+  password?: string;
   role: string;
   isActive: boolean;
   email: string;

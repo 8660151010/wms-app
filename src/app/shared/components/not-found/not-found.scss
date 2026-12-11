@@ -1,0 +1,41 @@
+:host {
+  display: block;
+}
+
+.not-found {
+  display: grid;
+  min-height: 360px;
+  place-content: center;
+  justify-items: center;
+  padding: 32px 20px;
+  color: #24252a;
+  text-align: center;
+}
+
+.not-found-code {
+  margin: 0;
+  color: #7165f5;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .16em;
+}
+
+h1 {
+  margin: 10px 0;
+  font-size: clamp(26px, 4vw, 36px);
+}
+
+.not-found p:not(.not-found-code) {
+  margin: 0 0 20px;
+  color: #777980;
+  font-size: 13px;
+}
+
+a {
+  padding: 10px 15px;
+  border-radius: 7px;
+  background: #24252a;
+  color: #fff;
+  font-size: 12px;
+  text-decoration: none;
+}

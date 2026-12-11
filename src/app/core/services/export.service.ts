@@ -4,7 +4,7 @@ import { Injectable } from '@angular/core';
 export interface ExportColumn<T> {
   key: keyof T;
   header: string;
-  formatter?: (value: T[keyof T], row: T) => string | number;
+  formatter?: (value: T[keyof T] | undefined, row: T) => string | number;
 }
 
 @Injectable({

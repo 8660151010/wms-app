@@ -5,6 +5,7 @@ import { LoginService } from '../../../../core/services/login.service';
 import { HomeNavGroup, HomePageContent } from '../../home-page.model';
 import { HomeService } from '../../home.service';
 import { LoadingOverlay } from '../../../../shared/components/loading-overlay/loading-overlay';
+import { finalize } from 'rxjs';
 
 @Component({
   selector: 'app-home',
@@ -20,7 +21,6 @@ export class Home implements OnInit {
 
   readonly pageContent = signal<HomePageContent | null>(null);
   readonly isLoading = signal(true);
-  readonly errorMessage = signal('');
   menuOpen = false;
   profileExpanded = false;
   settingsRouteActive = false;
@@ -108,17 +108,8 @@ export class Home implements OnInit {
 
   private loadContent(): void {
     this.isLoading.set(true);
-    this.errorMessage.set('');
-
-    this.homeService.getContent().subscribe({
-      next: content => {
-        this.pageContent.set(content);
-        this.isLoading.set(false);
-      },
-      error: () => {
-        this.errorMessage.set('Unable to load home data. Please try again.');
-        this.isLoading.set(false);
-      }
-    });
+    this.homeService.getContent()
+      .pipe(finalize(() => this.isLoading.set(false)))
+      .subscribe(content => this.pageContent.set(content));
   }
 }

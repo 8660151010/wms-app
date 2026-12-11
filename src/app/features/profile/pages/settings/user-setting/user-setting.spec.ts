@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { finalize, of, Subject, throwError } from 'rxjs';
+import { finalize, of, Subject } from 'rxjs';
 import { afterEach, vi } from 'vitest';
 import { PagedResponse } from '../../../../../core/models/profile.model';
 import { UserService } from '../../../../../core/services/user.service';
@@ -66,6 +66,26 @@ describe('UserSetting', () => {
     expect(element.querySelector('tbody .username-cell')?.textContent).toContain('test-user');
     expect(element.querySelector('tbody')?.textContent).toContain('8660151010');
     expect(element.querySelector('tbody')?.textContent).toContain('ABC Logistics Pvt Ltd');
+  });
+
+  it('uses the styled file chooser and displays the selected image name', async () => {
+    const element = fixture.nativeElement as HTMLElement;
+    element.querySelector<HTMLButtonElement>('.create-btn')!.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const input = element.querySelector<HTMLInputElement>('#profileImage');
+    expect(input).not.toBeNull();
+    if (!input) return;
+    const file = new File(['image'], 'avatar.png', { type: 'image/png' });
+    Object.defineProperty(input, 'files', { value: [file] });
+    input.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+
+    expect(element.querySelector('.file-picker-button')?.textContent?.trim())
+      .toBe('Choose file');
+    expect(element.querySelector('.file-name')?.textContent?.trim())
+      .toBe('avatar.png');
   });
 
   it('submits the create payload and reloads the grid from the search API', () => {
@@ -179,21 +199,13 @@ describe('UserSetting', () => {
     expect((fixture.nativeElement as HTMLElement).querySelector('[role="status"]')).toBeNull();
   });
 
-  it('hides the loading overlay and reports an error when deleting a user fails', () => {
+  it('does not delete a user unless confirmed', () => {
     const userService = fixture.debugElement.injector.get(UserService);
-    vi.spyOn(userService, 'deleteUser').mockReturnValue(
-      throwError(() => new Error('Request failed'))
-    );
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
-    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const deleteUser = vi.spyOn(userService, 'deleteUser');
+    vi.spyOn(window, 'confirm').mockReturnValue(false);
 
     fixture.componentInstance.deleteUser(testUser.id);
-    fixture.detectChanges();
 
-    expect(fixture.componentInstance.isLoading()).toBe(false);
-    expect(fixture.componentInstance.loadError).toContain('Unable to delete user');
-    expect((fixture.nativeElement as HTMLElement).querySelector('[role="status"]')).toBeNull();
-    expect((fixture.nativeElement as HTMLElement).querySelector('[role="alert"]')?.textContent)
-      .toContain('Unable to delete user');
+    expect(deleteUser).not.toHaveBeenCalled();
   });
 });

@@ -61,19 +61,6 @@
   background: #f8fafc;
 }
 
-.error-message {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 14px;
-  padding: 10px 12px;
-  border: 1px solid #fecaca;
-  border-radius: 6px;
-  background: #fef2f2;
-  color: #b91c1c;
-  font-size: 12px;
-}
-
 .form-heading {
   display: flex;
   align-items: flex-start;
@@ -133,6 +120,63 @@
     span {
       color: #dc2626;
     }
+  }
+
+  .file-upload {
+    position: relative;
+  }
+
+  .file-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .file-picker {
+    display: flex;
+    min-height: 44px;
+    align-items: center;
+    gap: 10px;
+    overflow: hidden;
+    padding: 6px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #fff;
+    color: #475569;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 400;
+    transition: border-color .2s, box-shadow .2s;
+
+    &:hover {
+      border-color: #94a3b8;
+    }
+  }
+
+  .file-input:focus-visible + .file-picker {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgb(59 130 246 / 15%);
+  }
+
+  .file-picker-button {
+    flex: 0 0 auto;
+    padding: 7px 10px;
+    border: 1px solid #d5dbe5;
+    border-radius: 6px;
+    background: #f8fafc;
+    color: #334155;
+    font-weight: 600;
+  }
+
+  .file-name {
+    overflow: hidden;
+    color: #64748b;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .form-control {
@@ -712,4 +756,66 @@ tbody tr:hover .sticky-column {
   .page-size-control {
     margin-left: 0;
   }
+}
+
+/* Profile image form preview */
+.image-preview-container {
+  position: relative;
+  width: 100px;
+  height: 100px;
+  margin-top: 12px;
+}
+
+.profile-image-preview {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid #3f69b1;
+}
+
+.remove-image-btn {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  width: 26px;
+  height: 26px;
+  border: none;
+  border-radius: 50%;
+  background: #dc3545;
+  color: #fff;
+  cursor: pointer;
+}
+
+.form-hint {
+  display: block;
+  margin-top: 5px;
+  color: #777;
+  font-size: 12px;
+}
+
+/* Table profile image */
+.image-cell {
+  width: 85px;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.table-profile-image,
+.table-profile-placeholder {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #3f69b1;
+}
+
+.table-profile-placeholder {
+  background: #eaf0fa;
+  color: #3f69b1;
+  font-size: 16px;
+  font-weight: 600;
 }

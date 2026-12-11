@@ -1,5 +1,6 @@
-import { Component, signal } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { GlobalErrorService } from './core/services/global-error.service';
 
 @Component({
   imports: [RouterOutlet],
@@ -9,5 +10,5 @@ import { RouterOutlet } from '@angular/router';
   templateUrl: './app.html',
 })
 export class App {
-  protected readonly title = signal('WMS-App');
+  readonly errors = inject(GlobalErrorService);
 }

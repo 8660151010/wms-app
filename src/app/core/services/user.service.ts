@@ -3,7 +3,12 @@ import { ApiService } from './api.service';
 import { Observable, map } from 'rxjs';
 import { HttpParams } from '@angular/common/http';
 import { API_ENDPOINTS } from '../constants/api-endpoints';
-import { CreateUserRequest, PagedResponse, User } from '../models/profile.model';
+import {
+  CreateUserRequest,
+  PagedResponse,
+  UpdateUserRequest,
+  User
+} from '../models/profile.model';
 
 @Injectable({ providedIn: 'root' })
 export class UserService {
@@ -77,12 +82,12 @@ export class UserService {
   }
 
   // Create user
-  createUser(user: CreateUserRequest): Observable<User> {
+  createUser(user: CreateUserRequest | FormData): Observable<User> {
     return this.apiService.post<User>(API_ENDPOINTS.USERS.CREATE, user );
   }
 
   // Update user
-  updateUser(id: number, user: User): Observable<User> {
+  updateUser(id: number, user: UpdateUserRequest | FormData): Observable<User> {
     return this.apiService.put<User>(API_ENDPOINTS.USERS.UPDATE(id), user);
   }
 

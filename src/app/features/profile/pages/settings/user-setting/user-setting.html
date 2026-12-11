@@ -1,108 +1,173 @@
+
 <section class="user-container" [attr.aria-busy]="isLoading()">
 
   <!-- Loading Overlay -->
   <app-loading-overlay [isLoading]="isLoading()" [label]="loadingLabel">
   </app-loading-overlay>
 
-  @if (loadError) {
-  <div class="error-message" role="alert">
-    <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
-    {{ loadError }}
-  </div>
-  }
-
   <!-- Add / Edit User Form -->
   @if (showUserForm) {
-  <div class="user-form-card">
-    <form [formGroup]="userForm" (ngSubmit)="onSubmit()">
+    <div class="user-form-card">
+      <form [formGroup]="userForm" (ngSubmit)="onSubmit()">
 
-      <div class="form-grid">
+        <div class="form-grid">
 
-        <!-- Username -->
-        <div class="form-group">
-          <label for="username">Username <span>*</span></label>
-          <input id="username" type="text" class="form-control" formControlName="username" placeholder="Enter username">
+          <!-- Username -->
+          <div class="form-group">
+            <label for="username">Username <span>*</span></label>
+            <input
+              id="username"
+              type="text"
+              class="form-control"
+              formControlName="username"
+              placeholder="Enter username">
+          </div>
+
+          <!-- Email -->
+          <div class="form-group">
+            <label for="email">Email <span>*</span></label>
+            <input
+              id="email"
+              type="email"
+              class="form-control"
+              formControlName="email"
+              placeholder="Enter email">
+          </div>
+
+          <!-- Mobile -->
+          <div class="form-group">
+            <label for="mobile">Mobile <span>*</span></label>
+            <input
+              id="mobile"
+              type="tel"
+              class="form-control"
+              formControlName="mobile"
+              placeholder="Enter mobile number"
+              autocomplete="tel">
+          </div>
+
+          <!-- Password -->
+          @if (!isEditMode) {
+            <div class="form-group">
+              <label for="password">Password <span>*</span></label>
+              <input
+                id="password"
+                type="password"
+                class="form-control"
+                formControlName="password"
+                placeholder="Enter password">
+            </div>
+          }
+
+          <!-- Role -->
+          <div class="form-group">
+            <label for="role">Role <span>*</span></label>
+            <select id="role" class="form-control" formControlName="role">
+              <option value="">Select Role</option>
+              <option value="Admin">Admin</option>
+              <option value="User">User</option>
+              <option value="Manager">Manager</option>
+            </select>
+          </div>
+
+          <!-- Profile Image Upload -->
+          <div class="form-group">
+            <label for="profileImage">Profile Image</label>
+
+            <div class="file-upload">
+              <input
+                #profileImageInput
+                id="profileImage"
+                class="file-input"
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                (change)="onProfileImageSelected($event)">
+              <label class="file-picker" for="profileImage">
+                <span class="file-picker-button">Choose file</span>
+                <span class="file-name">
+                  {{ selectedProfileImage?.name || 'No file chosen' }}
+                </span>
+              </label>
+            </div>
+
+            <small class="form-hint">
+              JPG, PNG or WEBP. Maximum size: 2 MB.
+            </small>
+
+            @if (profileImagePreview) {
+              <div class="image-preview-container">
+                <img
+                  [src]="profileImagePreview"
+                  alt="Profile image preview"
+                  class="profile-image-preview">
+
+                <button
+                  type="button"
+                  class="remove-image-btn"
+                  title="Remove image"
+                  aria-label="Remove profile image"
+                  (click)="removeProfileImage()">
+                  <i class="bi bi-x-lg"></i>
+                </button>
+              </div>
+            }
+          </div>
+
+          <!-- Organization -->
+          <div class="form-group">
+            <label for="organizationId">Organization ID <span>*</span></label>
+            <input
+              id="organizationId"
+              type="number"
+              class="form-control"
+              formControlName="organizationId"
+              placeholder="Enter organization ID">
+          </div>
+
+          <!-- Status -->
+          <div class="form-group">
+            <label for="isActive">Status</label>
+            <select id="isActive" class="form-control" formControlName="isActive">
+              <option [ngValue]="true">Active</option>
+              <option [ngValue]="false">Inactive</option>
+            </select>
+          </div>
+
         </div>
 
-        <!-- Email -->
-        <div class="form-group">
-          <label for="email">Email <span>*</span></label>
-          <input id="email" type="email" class="form-control" formControlName="email" placeholder="Enter email">
+        <!-- Form Actions -->
+        <div class="form-actions">
+
+          <button type="button" class="btn btn-light" (click)="cancelForm()">
+            Cancel
+          </button>
+
+          <button
+            type="submit"
+            class="btn btn-primary"
+            [disabled]="userForm.invalid || isLoading()">
+            <i class="bi bi-check2"></i>
+            {{ isEditMode ? 'Update User' : 'Save User' }}
+          </button>
+
         </div>
 
-        <!-- Mobile -->
-        <div class="form-group">
-          <label for="mobile">Mobile <span>*</span></label>
-          <input id="mobile" type="tel" class="form-control" formControlName="mobile"
-            placeholder="Enter mobile number" autocomplete="tel">
-        </div>
-
-        <!-- Password -->
-        @if (!isEditMode) {
-        <div class="form-group">
-          <label for="password">Password <span>*</span></label>
-          <input id="password" type="password" class="form-control" formControlName="password"
-            placeholder="Enter password">
-        </div>
-        }
-
-        <!-- Role -->
-        <div class="form-group">
-          <label for="role">Role <span>*</span></label>
-          <select id="role" class="form-control" formControlName="role">
-            <option value="">Select Role</option>
-            <option value="Admin">Admin</option>
-            <option value="User">User</option>
-            <option value="Manager">Manager</option>
-          </select>
-        </div>
-
-        <!-- Organization -->
-        <div class="form-group">
-          <label for="organizationId">Organization ID <span>*</span></label>
-          <input id="organizationId" type="number" class="form-control" formControlName="organizationId"
-            placeholder="Enter organization ID">
-        </div>
-
-        <!-- Status -->
-        <div class="form-group">
-          <label for="isActive">Status</label>
-          <select id="isActive" class="form-control" formControlName="isActive">
-            <option [ngValue]="true">Active</option>
-            <option [ngValue]="false">Inactive</option>
-          </select>
-        </div>
-
-      </div>
-
-      <!-- Form Actions -->
-      <div class="form-actions">
-
-        <button type="button" class="btn btn-light" (click)="cancelForm()">
-          Cancel
-        </button>
-
-        <button type="submit" class="btn btn-primary" [disabled]="userForm.invalid || isLoading()">
-          <i class="bi bi-check2"></i>
-          {{ isEditMode ? 'Update User' : 'Save User' }}
-        </button>
-
-      </div>
-
-    </form>
-  </div>
+      </form>
+    </div>
   }
 
   <!-- Toolbar -->
   <div class="table-toolbar">
 
-    <!-- Search -->
     <div class="search-box">
       <i class="bi bi-search"></i>
-      <input type="text" placeholder="Search users..." [value]="searchTerm" (input)="onSearch($event)">
+      <input
+        type="text"
+        placeholder="Search users..."
+        [value]="searchTerm"
+        (input)="onSearch($event)">
     </div>
 
-    <!-- Toolbar Actions -->
     <div class="toolbar-actions">
 
       <button type="button" class="toolbar-btn">
@@ -135,6 +200,7 @@
           <th>EMAIL</th>
           <th>MOBILE</th>
           <th>ROLE</th>
+          <th>IMAGE</th>
           <th>ORGANIZATION</th>
           <th>STATUS</th>
           <th>CREATED DATE</th>
@@ -148,80 +214,108 @@
 
         @if (filteredUsers.length > 0) {
 
-        @for (user of filteredUsers; track user.id) {
+          @for (user of filteredUsers; track user.id) {
 
-        <tr>
-          <td class="sticky-column">
-            {{ user.id }}
-          </td>
+            <tr>
+              <td class="sticky-column">
+                {{ user.id }}
+              </td>
 
-          <td class="username-cell">
-            <span class="user-avatar">
-              {{ user.username?.charAt(0)?.toUpperCase() }}
-            </span>
-            {{ user.username }}
-          </td>
+              <td class="username-cell">
+                <span class="user-avatar">
+                  {{ user.username?.charAt(0)?.toUpperCase() }}
+                </span>
+                {{ user.username }}
+              </td>
 
-          <td>{{ user.email || '-' }}</td>
+              <td>{{ user.email || '-' }}</td>
 
-          <td>{{ user.mobile || '-' }}</td>
+              <td>{{ user.mobile || '-' }}</td>
 
-          <td>{{ user.role }}</td>
+              <td>{{ user.role }}</td>
 
-          <td>
-            {{ user.organizationName || '-' }}
-            @if (user.organizationId) {
-            <small class="organization-id">#{{ user.organizationId }}</small>
-            }
-          </td>
+              <!-- Profile Image -->
+              <td class="image-cell">
+                @if (user.profileImage) {
+                  <img
+                    [src]="user.profileImage"
+                    [alt]="user.username + ' profile image'"
+                    class="table-profile-image">
+                } @else {
+                  <span class="table-profile-placeholder">
+                    {{ user.username?.charAt(0)?.toUpperCase() || 'U' }}
+                  </span>
+                }
+              </td>
 
-          <td>
-            @if (user.isActive) {
-            <span class="status-badge success">
-              <span class="status-dot"></span>
-              Active
-            </span>
-            } @else {
-            <span class="status-badge danger">
-              <span class="status-dot"></span>
-              Inactive
-            </span>
-            }
-          </td>
+              <td>
+                {{ user.organizationName || '-' }}
+                @if (user.organizationId) {
+                  <small class="organization-id">
+                    #{{ user.organizationId }}
+                  </small>
+                }
+              </td>
 
-          <td>{{ user.createdDate ? (user.createdDate | date: 'dd-MMM-yyyy') : '-' }}</td>
+              <td>
+                @if (user.isActive) {
+                  <span class="status-badge success">
+                    <span class="status-dot"></span>
+                    Active
+                  </span>
+                } @else {
+                  <span class="status-badge danger">
+                    <span class="status-dot"></span>
+                    Inactive
+                  </span>
+                }
+              </td>
 
-          <td>{{ user.updatedDate ? (user.updatedDate | date: 'dd-MMM-yyyy') : '-' }}</td>
+              <td>
+                {{ user.createdDate ? (user.createdDate | date: 'dd-MMM-yyyy') : '-' }}
+              </td>
 
-          <td>{{ user.createdBy || '-' }}</td>
+              <td>
+                {{ user.updatedDate ? (user.updatedDate | date: 'dd-MMM-yyyy') : '-' }}
+              </td>
 
-          <td>
-            <div class="action-buttons">
+              <td>{{ user.createdBy || '-' }}</td>
 
-              <button type="button" class="icon-btn edit-btn" title="Edit User" aria-label="Edit user"
-                (click)="editUser(user)">
-                <i class="bi bi-pencil"></i>
-              </button>
+              <td>
+                <div class="action-buttons">
 
-              <button type="button" class="icon-btn delete-btn" title="Delete User" aria-label="Delete user"
-                (click)="deleteUser(user.id)">
-                <i class="bi bi-trash"></i>
-              </button>
+                  <button
+                    type="button"
+                    class="icon-btn edit-btn"
+                    title="Edit User"
+                    aria-label="Edit user"
+                    (click)="editUser(user)">
+                    <i class="bi bi-pencil"></i>
+                  </button>
 
-            </div>
-          </td>
-        </tr>
+                  <button
+                    type="button"
+                    class="icon-btn delete-btn"
+                    title="Delete User"
+                    aria-label="Delete user"
+                    (click)="deleteUser(user.id)">
+                    <i class="bi bi-trash"></i>
+                  </button>
 
-        }
+                </div>
+              </td>
+            </tr>
+
+          }
 
         } @else if (!isLoading()) {
 
-        <tr>
-          <td colspan="11" class="empty-state">
-            <i class="bi bi-people"></i>
-            <p>No users found</p>
-          </td>
-        </tr>
+          <tr>
+            <td colspan="12" class="empty-state">
+              <i class="bi bi-people"></i>
+              <p>No users found</p>
+            </td>
+          </tr>
 
         }
 
@@ -235,29 +329,41 @@
 
     <div class="pagination-info">
       @if (filteredUsers.length) {
-      Showing {{ ((currentPage - 1) * pageSize) + 1 }} -
-      {{ ((currentPage - 1) * pageSize) + filteredUsers.length }}
-      of {{ totalRecords }} results
+        Showing {{ ((currentPage - 1) * pageSize) + 1 }} -
+        {{ ((currentPage - 1) * pageSize) + filteredUsers.length }}
+        of {{ totalRecords }} results
       } @else {
-      No results
+        No results
       }
     </div>
 
     <div class="pagination-controls">
 
-      <button type="button" class="page-btn" aria-label="Previous page" (click)="previousPage()"
+      <button
+        type="button"
+        class="page-btn"
+        aria-label="Previous page"
+        (click)="previousPage()"
         [disabled]="currentPage === 1">
         <i class="bi bi-chevron-left"></i>
       </button>
 
       @for (page of pageNumbers; track page) {
-      <button type="button" class="page-btn" [class.active]="currentPage === page"
-        [attr.aria-current]="currentPage === page ? 'page' : null" (click)="goToPage(page)">
-        {{ page }}
-      </button>
+        <button
+          type="button"
+          class="page-btn"
+          [class.active]="currentPage === page"
+          [attr.aria-current]="currentPage === page ? 'page' : null"
+          (click)="goToPage(page)">
+          {{ page }}
+        </button>
       }
 
-      <button type="button" class="page-btn" aria-label="Next page" (click)="nextPage()"
+      <button
+        type="button"
+        class="page-btn"
+        aria-label="Next page"
+        (click)="nextPage()"
         [disabled]="currentPage >= totalPages">
         <i class="bi bi-chevron-right"></i>
       </button>
@@ -265,7 +371,10 @@
       <div class="page-size-control">
         <label for="pageSize">Rows per page</label>
 
-        <select id="pageSize" [value]="pageSize" (change)="onPageSizeChange($event)">
+        <select
+          id="pageSize"
+          [value]="pageSize"
+          (change)="onPageSizeChange($event)">
           <option value="5">5</option>
           <option value="10">10</option>
           <option value="25">25</option>

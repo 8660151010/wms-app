@@ -272,8 +272,8 @@
 } @else if (isLoading()) {
   <app-loading-overlay [isLoading]="isLoading()" label="Loading home..."></app-loading-overlay>
 } @else {
-  <main class="page-state page-error" role="alert">
-    <p>{{ errorMessage() }}</p>
+  <main class="page-state">
+    <p>Home content is unavailable.</p>
     <button type="button" (click)="retryLoading()">Try again</button>
   </main>
 }
