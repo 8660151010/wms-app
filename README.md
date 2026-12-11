@@ -21,6 +21,19 @@ unauthenticated visitors are sent to `/login`. Settings is available at
 interceptor adds the stored token as a bearer token to outgoing requests.
 Signing out clears the stored access token.
 
+## Loyalty foundation
+
+The authenticated Loyalty & Rewards area includes customer and loyalty-program
+management at `/home/loyalty-rewards/customers` and
+`/home/loyalty-rewards/programs`. It uses the configured API base URL and the
+existing bearer-token interceptor. The API requires an Admin JWT role; the
+backend remains authoritative for authorization and uniqueness validation.
+Customer search uses the backend page parameters, while the provided response
+contract does not include total-count metadata.
+
+The configured development API URL is `https://localhost:7130/api`. Update
+`src/environments/environment.development.ts` if `WMS.Api` uses another port.
+
 ## Code scaffolding
 
 Angular CLI includes powerful code scaffolding tools. To generate a new component, run:

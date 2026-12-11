@@ -17,6 +17,20 @@ export const API_ENDPOINTS = {
   ORGANIZATIONS: {
     GET_ALL: '/organizations',
     GET_BY_ID: (id: number) => `/organizations/${id}`
+  },
+
+  CUSTOMERS: {
+    GET_ALL: '/customers',
+    GET_BY_ID: (id: number) => `/customers/${id}`,
+    CREATE: '/customers',
+    UPDATE: (id: number) => `/customers/${id}`
+  },
+
+  LOYALTY_PROGRAMS: {
+    GET_ALL: '/loyalty-programs',
+    GET_BY_ID: (id: number) => `/loyalty-programs/${id}`,
+    CREATE: '/loyalty-programs',
+    UPDATE: (id: number) => `/loyalty-programs/${id}`
   }
 
 };

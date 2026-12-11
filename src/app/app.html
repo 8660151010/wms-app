@@ -2,6 +2,13 @@
   <div class="global-error" role="alert">
     <span>{{ message }}</span>
     <button type="button" aria-label="Dismiss error" (click)="errors.clear()">×</button>
+    @if (errors.details().length) {
+      <ul>
+        @for (detail of errors.details(); track detail) {
+          <li>{{ detail }}</li>
+        }
+      </ul>
+    }
   </div>
 }
 <router-outlet></router-outlet>

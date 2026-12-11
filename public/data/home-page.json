@@ -36,6 +36,16 @@
             { "label": "Settings", "icon": "⚙", "route": "settings" }
           ]
         },
+        {
+          "label": "Loyalty",
+          "icon": "✦",
+          "category": null,
+          "children": [
+            { "label": "Overview", "icon": "◈", "route": "loyalty-rewards" },
+            { "label": "Customers", "icon": "♙", "route": "loyalty-rewards/customers" },
+            { "label": "Loyalty programs", "icon": "☆", "route": "loyalty-rewards/programs" }
+          ]
+        },
         { "label": "Websites", "icon": "◉", "category": "Websites" },
         { "label": "Components", "icon": "▤", "category": "Components" },
         { "label": "Web apps", "icon": "▣", "category": "Web apps" },

@@ -57,16 +57,16 @@
               @if (item.children?.length) {
                 <button
                   class="nav-item"
-                  id="profile"
                   type="button"
-                  [class.active]="profileExpanded"
-                  [attr.aria-expanded]="profileExpanded"
-                  (click)="toggleProfile()">
+                  [attr.id]="item.label === 'Profile' ? 'profile' : null"
+                  [class.active]="expandedNavigation === item.label"
+                  [attr.aria-expanded]="expandedNavigation === item.label"
+                  (click)="toggleNavigation(item.label)">
                   <span class="nav-icon" aria-hidden="true">{{ item.icon }}</span>
                   <span>{{ item.label }}</span>
-                  <span class="nav-chevron" aria-hidden="true">{{ profileExpanded ? '⌄' : '›' }}</span>
+                  <span class="nav-chevron" aria-hidden="true">{{ expandedNavigation === item.label ? '⌄' : '›' }}</span>
                 </button>
-                @if (profileExpanded) {
+                @if (expandedNavigation === item.label) {
                   <div class="nav-submenu">
                     @for (child of item.children; track child.route) {
                       <a

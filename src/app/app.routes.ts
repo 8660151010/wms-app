@@ -17,6 +17,25 @@ export const routes: Routes = [
             .then(m => m.Settings)
       },
       {
+        path: 'loyalty-rewards',
+        pathMatch: 'full',
+        loadComponent: () =>
+          import('./features/loyalty/pages/loyalty-rewards/loyalty-rewards')
+            .then(m => m.LoyaltyRewards)
+      },
+      {
+        path: 'loyalty-rewards/customers',
+        loadComponent: () =>
+          import('./features/loyalty/pages/customers/customers')
+            .then(m => m.Customers)
+      },
+      {
+        path: 'loyalty-rewards/programs',
+        loadComponent: () =>
+          import('./features/loyalty/pages/programs/programs')
+            .then(m => m.Programs)
+      },
+      {
         path: '**',
         loadComponent: () =>
           import('./shared/components/not-found/not-found')

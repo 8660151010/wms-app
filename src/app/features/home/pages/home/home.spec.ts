@@ -17,12 +17,24 @@ const pageContent: HomePageContent = {
   },
   sidebarGroups: [{
     title: 'Inspiration',
-    items: [{
-      label: 'Profile',
-      icon: '▤',
-      category: 'Profile',
-      children: [{ label: 'Settings', icon: '⚙', route: 'settings' }]
-    }]
+    items: [
+      {
+        label: 'Profile',
+        icon: '▤',
+        category: 'Profile',
+        children: [{ label: 'Settings', icon: '⚙', route: 'settings' }]
+      },
+      {
+        label: 'Loyalty',
+        icon: '✦',
+        category: null,
+        children: [
+          { label: 'Overview', icon: '◈', route: 'loyalty-rewards' },
+          { label: 'Customers', icon: '♙', route: 'loyalty-rewards/customers' },
+          { label: 'Loyalty programs', icon: '☆', route: 'loyalty-rewards/programs' }
+        ]
+      }
+    ]
   }],
   sidebar: {
     searchPlaceholder: 'Search menu',
@@ -105,6 +117,21 @@ describe('Home', () => {
     profileButton?.click();
     fixture.detectChanges();
     expect(home.querySelector('.nav-subitem')).toBeNull();
+  });
+
+  it('expands the Loyalty & Rewards navigation section', () => {
+    const home = fixture.nativeElement as HTMLElement;
+    const loyaltyButton = Array.from(
+      home.querySelectorAll<HTMLButtonElement>('.nav-item')
+    ).find(button => button.textContent?.includes('Loyalty'));
+
+    expect(loyaltyButton).toBeTruthy();
+    loyaltyButton?.click();
+    fixture.detectChanges();
+
+    expect(home.querySelector('.nav-subitem')?.textContent)
+      .toContain('Overview');
+    expect(loyaltyButton?.getAttribute('aria-expanded')).toBe('true');
   });
 
   it('filters home references by search and category', () => {

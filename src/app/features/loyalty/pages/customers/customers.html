@@ -1,0 +1,151 @@
+<section class="management-page">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">LOYALTY &amp; REWARDS</p>
+      <h1>Customers</h1>
+      <p>Register and manage loyalty members.</p>
+    </div>
+    <button class="primary-button" type="button" (click)="startAdd()">Add customer</button>
+  </header>
+
+  @if (notice()) {
+    <p class="success-message" role="status">{{ notice() }}</p>
+  }
+
+  @if (showForm()) {
+    <form class="editor-card" [formGroup]="form" (ngSubmit)="saveCustomer()">
+      <h2>{{ editingId() === null ? 'Create customer' : 'Edit customer' }}</h2>
+      <div class="form-grid">
+        <label>
+          First name *
+          <input formControlName="firstName" maxlength="100" autocomplete="given-name">
+          @if (form.controls.firstName.touched && form.controls.firstName.hasError('required')) {
+            <small class="field-error">First name is required.</small>
+          }
+          @if (form.controls.firstName.hasError('maxlength')) {
+            <small class="field-error">Maximum 100 characters.</small>
+          }
+        </label>
+        <label>
+          Last name *
+          <input formControlName="lastName" maxlength="100" autocomplete="family-name">
+          @if (form.controls.lastName.touched && form.controls.lastName.hasError('required')) {
+            <small class="field-error">Last name is required.</small>
+          }
+          @if (form.controls.lastName.hasError('maxlength')) {
+            <small class="field-error">Maximum 100 characters.</small>
+          }
+        </label>
+        <label>
+          Membership number *
+          <input formControlName="membershipNumber" autocomplete="off">
+          @if (form.controls.membershipNumber.touched && form.controls.membershipNumber.hasError('required')) {
+            <small class="field-error">Membership number is required.</small>
+          }
+        </label>
+        <label>
+          Email
+          <input formControlName="email" type="email" autocomplete="email">
+          @if (form.controls.email.touched && form.controls.email.hasError('email')) {
+            <small class="field-error">Enter a valid email address.</small>
+          }
+        </label>
+        <label>
+          Mobile
+          <input formControlName="mobile" type="tel" autocomplete="tel">
+        </label>
+        <label>
+          Date of birth
+          <input formControlName="dateOfBirth" type="date">
+        </label>
+        <label>
+          Linked user ID
+          <input formControlName="userId" type="number" min="1">
+        </label>
+        <label>
+          Membership tier ID
+          <input formControlName="membershipTierId" type="number" min="1">
+        </label>
+        <label>
+          Status
+          <select formControlName="status">
+            <option value="Active">Active</option>
+            <option value="Inactive">Inactive</option>
+          </select>
+        </label>
+      </div>
+      <div class="form-actions">
+        <button class="secondary-button" type="button" (click)="closeForm()">Cancel</button>
+        <button class="primary-button" type="submit" [disabled]="isSaving()">
+          {{ isSaving() ? 'Saving…' : 'Save customer' }}
+        </button>
+      </div>
+    </form>
+  }
+
+  @if (selectedCustomer(); as customer) {
+    <section class="detail-card" aria-labelledby="customer-detail-title">
+      <button class="close-button" type="button" aria-label="Close customer details"
+        (click)="selectedCustomer.set(null)">×</button>
+      <h2 id="customer-detail-title">{{ customer.firstName }} {{ customer.lastName }}</h2>
+      <dl>
+        <dt>Membership number</dt><dd>{{ customer.membershipNumber }}</dd>
+        <dt>Email</dt><dd>{{ customer.email || '—' }}</dd>
+        <dt>Mobile</dt><dd>{{ customer.mobile || '—' }}</dd>
+        <dt>Date of birth</dt><dd>{{ customer.dateOfBirth || '—' }}</dd>
+        <dt>Status</dt><dd>{{ customer.status }}</dd>
+        <dt>Registered</dt><dd>{{ customer.registrationDate | date:'mediumDate' }}</dd>
+      </dl>
+    </section>
+  }
+
+  <app-loading-overlay [isLoading]="isLoading() || isViewing()" label="Loading customers...">
+  </app-loading-overlay>
+
+  <div class="toolbar">
+    <label class="search-field">
+      <span class="visually-hidden">Search customers</span>
+      <input [formControl]="searchControl" placeholder="Search name, email, mobile or membership number">
+    </label>
+    <button class="secondary-button" type="button" (click)="exportCustomers()">Export CSV</button>
+  </div>
+
+  @if (!isLoading() && customers().length) {
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Member</th><th>Membership no.</th><th>Email / mobile</th>
+            <th>Tier ID</th><th>Status</th><th>Registered</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (customer of customers(); track customer.id) {
+            <tr>
+              <td>{{ customer.firstName }} {{ customer.lastName }}</td>
+              <td>{{ customer.membershipNumber }}</td>
+              <td>{{ customer.email || customer.mobile || '—' }}</td>
+              <td>{{ customer.membershipTierId ?? '—' }}</td>
+              <td><span class="status" [class.inactive]="customer.status !== 'Active'">{{ customer.status }}</span></td>
+              <td>{{ customer.registrationDate | date:'mediumDate' }}</td>
+              <td class="row-actions">
+                <button type="button" (click)="viewCustomer(customer.id)">View</button>
+                <button type="button" (click)="editCustomer(customer)">Edit</button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else if (!isLoading()) {
+    <p class="empty-state">No customers found.</p>
+  }
+
+  <nav class="pagination" aria-label="Customer pages">
+    <button class="secondary-button" type="button" [disabled]="pageNumber() === 1"
+      (click)="previousPage()">Previous</button>
+    <span>Page {{ pageNumber() }}</span>
+    <button class="secondary-button" type="button" [disabled]="!hasNextPage()"
+      (click)="nextPage()">Next</button>
+  </nav>
+</section>

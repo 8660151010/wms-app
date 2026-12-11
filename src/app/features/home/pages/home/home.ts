@@ -22,7 +22,7 @@ export class Home implements OnInit {
   readonly pageContent = signal<HomePageContent | null>(null);
   readonly isLoading = signal(true);
   menuOpen = false;
-  profileExpanded = false;
+  expandedNavigation: string | null = null;
   settingsRouteActive = false;
   searchTerm = '';
   menuSearchTerm = '';
@@ -68,8 +68,9 @@ export class Home implements OnInit {
       .filter(group => group.items.length > 0);
   }
 
-  toggleProfile(): void {
-    this.profileExpanded = !this.profileExpanded;
+  toggleNavigation(label: string): void {
+    this.expandedNavigation =
+      this.expandedNavigation === label ? null : label;
   }
 
   searchFor(term: string): void {
@@ -94,7 +95,11 @@ export class Home implements OnInit {
 
   onChildRouteActivated(): void {
     this.settingsRouteActive = true;
-    this.profileExpanded = true;
+    this.expandedNavigation = this.router.url.includes('/loyalty-rewards')
+      ? 'Loyalty'
+      : this.router.url.includes('/settings')
+        ? 'Profile'
+        : null;
   }
 
   signOut(): void {
